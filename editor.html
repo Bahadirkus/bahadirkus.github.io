@@ -2,158 +2,124 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>🎛️ Portfolio Editor v7.1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎛️ Workshop Editor v8</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f1f5f9; --accent: #3b82f6; --danger: #ef4444; --success: #10b981; --warning: #f59e0b; --purple: #8b5cf6; }
-    * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
-    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-    .top-bar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 60px; }
-    .brand { font-weight: 700; color: var(--accent); font-size: 18px; display: flex; align-items: center; gap: 15px; }
-    .tabs { display: flex; gap: 5px; height: 100%; }
-    .tab-btn { background: transparent; border: none; color: #94a3b8; padding: 0 20px; cursor: pointer; height: 100%; font-weight: 600; border-bottom: 2px solid transparent; transition: 0.2s; }
-    .tab-btn:hover { color: white; background: #334155; }
-    .tab-btn.active { color: white; border-bottom-color: var(--accent); background: #1e293b; }
-
-    .btn-reset { background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 6px 12px; border-radius: 4px; font-size: 11px; cursor: pointer; font-weight: bold; transition: 0.2s; text-transform: uppercase; }
-    .btn-reset:hover { background: var(--danger); color: white; }
-
-    .workspace { display: flex; flex: 1; overflow: hidden; }
-    .editor-area { flex: 2; padding: 30px; overflow-y: auto; background: #0f172a; }
-    .code-area { flex: 1; background: #020617; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
-
-    .section-header { font-size: 18px; font-weight: 600; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border); color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-    .full-width { grid-column: span 2; }
-    label { display: block; font-size: 11px; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
-    input, textarea, select { width: 100%; background: #1e293b; border: 1px solid var(--border); color: white; padding: 12px; border-radius: 6px; font-family: inherit; transition: 0.2s; }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); background: #253045; }
-    
-    .list-item { background: #1e293b; padding: 15px; border-radius: 8px; border: 1px solid var(--border); position: relative; margin-bottom: 15px; }
-    .list-item-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; font-weight: bold; color: #cbd5e1; }
-    
-    .sub-projects-container { margin-top: 15px; padding-top: 15px; border-top: 1px dashed #334155; }
-    .sub-project-item { background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid #334155; margin-bottom: 10px; }
-    .sub-header { font-size: 11px; color: #94a3b8; margin-bottom: 5px; font-weight: bold; display: flex; justify-content: space-between; }
-
-    .btn-remove { background: var(--danger); color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
-    .btn-add { background: var(--panel); border: 1px dashed #64748b; color: #94a3b8; width: 100%; padding: 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; margin-top: 10px; }
-    .btn-add:hover { border-color: var(--accent); color: var(--accent); background: #1e293b; }
-    .btn-add-sub { background: #334155; color: #cbd5e1; border: none; padding: 8px; width: 100%; border-radius: 4px; cursor: pointer; font-size: 12px; margin-top: 10px; }
-    .btn-add-sub:hover { background: #475569; color: white; }
-    
-    .btn-share { background: var(--purple); color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-    .gallery-item-row { display: grid; grid-template-columns: 100px 1fr 50px; gap: 10px; align-items: center; margin-bottom: 10px; }
-
-    .code-header { padding: 15px; background: var(--panel); border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap:10px; }
-    .code-box { flex: 1; background: #0b1120; color: #4ade80; padding: 20px; font-family: 'Consolas', monospace; font-size: 12px; border: none; resize: none; }
-    .btn-action { border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; display: flex; align-items: center; gap: 5px; }
-    .copy-btn { background: #334155; color: white; }
-    .save-btn { background: var(--warning); color: #000; }
-
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-    .project-sidebar { width: 250px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
-    .project-list { list-style: none; overflow-y: auto; flex: 1; }
-    .project-list li { padding: 15px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
-    .project-list li:hover { background: #334155; }
-    .project-list li.active { background: var(--accent); color: white; }
-    .btn-new-proj { padding: 15px; background: var(--success); color: white; border: none; cursor: pointer; font-weight: bold; }
+    :root { --bg:#14110f; --panel:#201b18; --border:#3a332c; --text:#f1ebe3; --accent:#ff8a4c; --danger:#ef4444; --ok:#10b981; --warn:#f59e0b; --purple:#8b5cf6; }
+    * { box-sizing:border-box; margin:0; padding:0; outline:none; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    .top-bar { background:var(--panel); border-bottom:1px solid var(--border); padding:0 20px; display:flex; align-items:center; justify-content:space-between; height:60px; flex-shrink:0; }
+    .brand { font-weight:700; color:var(--accent); font-size:18px; display:flex; align-items:center; gap:15px; }
+    .tabs { display:flex; gap:4px; height:100%; }
+    .tab-btn { background:transparent; border:none; color:#a8a095; padding:0 16px; cursor:pointer; height:100%; font-weight:600; border-bottom:2px solid transparent; transition:.2s; font-family:inherit; }
+    .tab-btn:hover { color:#fff; background:#2e2822; }
+    .tab-btn.active { color:#fff; border-bottom-color:var(--accent); }
+    .btn-reset { background:transparent; border:1px solid var(--danger); color:var(--danger); padding:6px 12px; border-radius:4px; font-size:11px; cursor:pointer; font-weight:bold; text-transform:uppercase; }
+    .btn-reset:hover { background:var(--danger); color:#fff; }
+    .workspace { display:flex; flex:1; overflow:hidden; }
+    .editor-area { flex:2; padding:30px; overflow-y:auto; }
+    .code-area { flex:1; background:#0a0807; border-left:1px solid var(--border); display:flex; flex-direction:column; min-width:280px; }
+    .section-header { font-size:18px; font-weight:600; margin:0 0 20px; padding-bottom:10px; border-bottom:1px solid var(--border); color:var(--accent); display:flex; justify-content:space-between; align-items:center; }
+    .hint { font-size:12px; color:#a8a095; margin:-10px 0 16px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .full-width { grid-column:span 2; }
+    label { display:block; font-size:11px; text-transform:uppercase; color:#a8a095; margin-bottom:6px; font-weight:600; }
+    input, textarea, select { width:100%; background:#2a241f; border:1px solid var(--border); color:#fff; padding:11px; border-radius:6px; font-family:inherit; font-size:13px; }
+    textarea { min-height:70px; resize:vertical; }
+    input:focus, textarea:focus, select:focus { border-color:var(--accent); }
+    .list-item { background:#2a241f; padding:14px; border-radius:8px; border:1px solid var(--border); margin-bottom:14px; }
+    .list-item-header { display:flex; justify-content:space-between; margin-bottom:10px; font-size:12px; font-weight:bold; color:#d6cfc4; }
+    .btn-remove { background:var(--danger); color:#fff; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; }
+    .btn-add { background:var(--panel); border:1px dashed #6b6358; color:#a8a095; width:100%; padding:12px; border-radius:6px; cursor:pointer; margin-bottom:28px; font-family:inherit; }
+    .btn-add:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-share { background:var(--purple); color:#fff; border:none; padding:6px 12px; border-radius:4px; font-size:12px; cursor:pointer; font-weight:bold; }
+    .gallery-item-row { display:grid; grid-template-columns:110px 1fr 50px; gap:10px; align-items:center; margin-bottom:10px; }
+    .link-row { grid-template-columns:1fr 2fr 50px; }
+    .code-header { padding:14px; background:var(--panel); border-bottom:1px solid var(--border); font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .code-box { flex:1; background:#0a0807; color:#4ade80; padding:16px; font-family:Consolas,monospace; font-size:12px; border:none; resize:none; border-radius:0; }
+    .btn-action { border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:600; font-size:12px; font-family:inherit; }
+    .copy-btn { background:#3a332c; color:#fff; } .save-btn { background:var(--warn); color:#000; }
+    .tab-content { display:none; } .tab-content.active { display:block; }
+    .proj-layout { display:flex; margin:-30px; height:calc(100% + 60px); }
+    .project-sidebar { width:240px; background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; }
+    .project-list { list-style:none; overflow-y:auto; flex:1; }
+    .project-list li { padding:13px 15px; border-bottom:1px solid var(--border); cursor:pointer; font-size:13px; }
+    .project-list li:hover { background:#2e2822; } .project-list li.active { background:var(--accent); color:#000; font-weight:600; }
+    .btn-new-proj { padding:15px; background:var(--ok); color:#fff; border:none; cursor:pointer; font-weight:bold; font-family:inherit; }
+    @media (max-width:900px) { .workspace { flex-direction:column; } .code-area { min-height:240px; } .form-grid { grid-template-columns:1fr; } .full-width { grid-column:span 1; } }
   </style>
 </head>
 <body>
-
   <div class="top-bar">
-    <div class="brand">
-        Portfolio Editor
-        <button class="btn-reset" onclick="createNewPortfolio()">✨ Create New Portfolio</button>
-    </div>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('profile')">👤 Profile</button>
-      <button class="tab-btn" onclick="switchTab('resume')">📄 Resume</button>
-      <button class="tab-btn" onclick="switchTab('projects')">🎮 Projects</button>
+    <div class="brand">Workshop Editor <button class="btn-reset" onclick="createNew()">✨ Start fresh</button></div>
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-t="profile">👤 Profile</button>
+      <button class="tab-btn" data-t="projects">🛠️ Projects</button>
     </div>
   </div>
 
   <div class="workspace">
     <div class="editor-area">
-      
+
       <div id="tab-profile" class="tab-content active">
-        <div class="section-header">Personal Information & Photo</div>
+        <div class="section-header">Personal information</div>
         <div class="form-grid">
-          <div><label>Full Name</label><input type="text" id="prof-name" oninput="updateData()"></div>
-          <div><label>Job Title (Role)</label><input type="text" id="prof-role" oninput="updateData()"></div>
-          <div class="full-width"><label>Profile Photo Path</label><input type="text" id="prof-img" oninput="updateData()"></div>
-          <div class="full-width"><label>CV PDF Path</label><input type="text" id="prof-cv" oninput="updateData()"></div>
-          <div class="full-width"><label>Short Biography (Summary)</label><textarea id="prof-bio" oninput="updateData()" style="height:100px;"></textarea></div>
+          <div><label>Name</label><input id="prof-name" oninput="updateProfile()"></div>
+          <div><label>Role (shown in sidebar)</label><input id="prof-role" oninput="updateProfile()"></div>
+          <div class="full-width"><label>One-line tagline</label><input id="prof-tagline" oninput="updateProfile()"></div>
+          <div class="full-width"><label>Profile photo path</label><input id="prof-image" oninput="updateProfile()"></div>
+          <div class="full-width"><label>About (shown at the top of the page)</label><textarea id="prof-bio" style="height:100px" oninput="updateProfile()"></textarea></div>
+          <div class="full-width"><label>Hobby tags (comma-separated)</label><input id="prof-hobbies" oninput="updateProfile()"></div>
         </div>
-        <div class="section-header">Contact & Social Media</div>
+        <div class="section-header">Contact & social</div>
         <div class="form-grid">
-          <div><label>Email</label><input type="text" id="prof-email" oninput="updateData()"></div>
-          <div><label>Location</label><input type="text" id="prof-loc" oninput="updateData()"></div>
-          <div><label>GitHub URL</label><input type="text" id="prof-github" oninput="updateData()"></div>
-          <div><label>LinkedIn URL</label><input type="text" id="prof-linkedin" oninput="updateData()"></div>
-          <div><label>Instagram URL</label><input type="text" id="prof-insta" oninput="updateData()"></div>
-          <div><label>YouTube URL</label><input type="text" id="prof-youtube" oninput="updateData()"></div>
-          <div><label>X (Twitter) URL</label><input type="text" id="prof-x" oninput="updateData()"></div>
+          <div><label>Email</label><input id="prof-email" oninput="updateProfile()"></div>
+          <div><label>Location</label><input id="prof-location" oninput="updateProfile()"></div>
+          <div><label>GitHub</label><input id="prof-github" oninput="updateProfile()"></div>
+          <div><label>LinkedIn</label><input id="prof-linkedin" oninput="updateProfile()"></div>
+          <div><label>Instagram</label><input id="prof-instagram" oninput="updateProfile()"></div>
+          <div><label>YouTube</label><input id="prof-youtube" oninput="updateProfile()"></div>
+          <div><label>X (Twitter)</label><input id="prof-x" oninput="updateProfile()"></div>
         </div>
       </div>
 
-      <div id="tab-resume" class="tab-content">
-        <div class="section-header">Scientific Publications</div>
-        <div id="pub-list" class="dynamic-list"></div>
-        <button class="btn-add" onclick="addPublication()">+ Add Publication</button>
-        <br><br>
-        <div class="section-header">Professional Experience</div>
-        <div id="exp-list" class="dynamic-list"></div>
-        <button class="btn-add" onclick="addExperience()">+ Add Experience</button>
-        <br><br>
-        <div class="section-header">Certificates</div>
-        <div id="cert-list" class="dynamic-list"></div>
-        <button class="btn-add" onclick="addCertificate()">+ Add Certificate</button>
-        <br><br>
-        <div class="section-header">Education</div>
-        <div id="edu-list" class="dynamic-list"></div>
-        <button class="btn-add" onclick="addEducation()">+ Add Education</button>
-        <br><br>
-        <div class="section-header">Technical Skills</div>
-        <textarea id="skills-text" oninput="updateSkills()" style="height: 80px;" placeholder="Unity, C#, Blender, VR (Separate with commas)"></textarea>
-      </div>
-
-      <div id="tab-projects" class="tab-content" style="display: none; height: 100%;">
-        <div style="display: flex; height: 100%; margin: -30px;">
+      <div id="tab-projects" class="tab-content">
+        <div class="proj-layout">
           <div class="project-sidebar">
             <ul id="proj-list-ul" class="project-list"></ul>
             <button class="btn-new-proj" onclick="addProject()">+ NEW PROJECT</button>
           </div>
-          <div style="flex: 1; padding: 30px; overflow-y: auto;">
-            <div id="project-form-container" style="display:none;">
-                <div class="section-header">
-                    Project Details
-                    <div style="display:flex; gap:10px;">
-                        <button class="btn-share" onclick="downloadShareFile()">🔗 Download Share File</button>
-                        <button class="btn-remove" onclick="deleteProject()">Delete</button>
-                    </div>
+          <div style="flex:1;padding:30px;overflow-y:auto;">
+            <div id="project-form" style="display:none;">
+              <div class="section-header">Project details
+                <div style="display:flex;gap:10px;">
+                  <button class="btn-share" onclick="downloadShareFile()">🔗 Share file</button>
+                  <button class="btn-remove" onclick="deleteProject()">Delete</button>
                 </div>
-                <div class="form-grid">
-                    <div><label>Project Name</label><input type="text" id="proj-name" oninput="updateProjectField('name', this.value)"></div>
-                    <div><label>Date</label><input type="text" id="proj-date" oninput="updateProjectField('date', this.value)"></div>
-                    <div><label>ID (For link: my-game)</label><input type="text" id="proj-id" oninput="updateProjectField('id', this.value)"></div>
-                    <div><label>Role</label><input type="text" id="proj-role" oninput="updateProjectField('role', this.value)"></div>
-                    <div class="full-width"><label>Technologies</label><input type="text" id="proj-tagline" oninput="updateProjectField('tagline', this.value)"></div>
-                    <div class="full-width"><label>Cover Image (assets/...)</label><input type="text" id="proj-cover" oninput="updateProjectField('coverImage', this.value)"></div>
-                    <div class="full-width"><label>Short Description</label><textarea id="proj-short" oninput="updateProjectField('shortDesc', this.value)"></textarea></div>
-                    <div class="full-width"><label>Long Description</label><textarea id="proj-long" style="height:100px" oninput="updateProjectField('longDesc', this.value)"></textarea></div>
-                    <div class="full-width"><label>Types (software, hardware etc.)</label><input type="text" id="proj-types" oninput="updateProjectTypes(this.value)"></div>
-                </div>
-                <div class="section-header">Gallery</div>
-                <div id="proj-gallery-list" class="dynamic-list"></div>
-                <button class="btn-add" onclick="addProjGalleryItem()">+ Add Media</button>
-                <br><br>
-                <div class="section-header">Links</div>
-                <div id="proj-links-list" class="dynamic-list"></div>
-                <button class="btn-add" onclick="addProjLinkItem()">+ Add Link</button>
+              </div>
+              <div class="form-grid">
+                <div><label>Project name</label><input id="proj-name" oninput="pf('name',this.value)"></div>
+                <div><label>Date (YYYY-MM)</label><input id="proj-date" oninput="pf('date',this.value)"></div>
+                <div><label>ID (for link: my-game)</label><input id="proj-id" oninput="pf('id',this.value)"></div>
+                <div><label>Role</label><input id="proj-role" oninput="pf('role',this.value)"></div>
+                <div><label>Status</label>
+                  <select id="proj-status" onchange="pf('status',this.value)">
+                    <option value="done">Done</option><option value="active">In progress</option><option value="idea">Idea</option>
+                  </select></div>
+                <div><label>Emoji if no cover</label><input id="proj-emoji" oninput="pf('emoji',this.value)" placeholder="🚁"></div>
+                <div class="full-width"><label>Technologies</label><input id="proj-tagline" oninput="pf('tagline',this.value)"></div>
+                <div class="full-width"><label>Cover image (assets/...)</label><input id="proj-coverImage" oninput="pf('coverImage',this.value)"></div>
+                <div class="full-width"><label>Short description</label><textarea id="proj-shortDesc" oninput="pf('shortDesc',this.value)"></textarea></div>
+                <div class="full-width"><label>Long description</label><textarea id="proj-longDesc" style="height:120px" oninput="pf('longDesc',this.value)"></textarea></div>
+                <div class="full-width"><label>Types (software, technical-design)</label><input id="proj-types" oninput="pTypes(this.value)"></div>
+              </div>
+              <div class="section-header">Gallery</div>
+              <div id="gal-list"></div>
+              <button class="btn-add" onclick="addGal()">+ Add media</button>
+              <div class="section-header">Links</div>
+              <div id="link-list"></div>
+              <button class="btn-add" onclick="addLink()">+ Add link</button>
             </div>
           </div>
         </div>
@@ -163,9 +129,9 @@
     <div class="code-area">
       <div class="code-header">
         <span>assets/js/projects.js</span>
-        <div style="display:flex; gap:10px;">
-            <button class="btn-action copy-btn" onclick="copyCode()">📄 Copy</button>
-            <button class="btn-action save-btn" onclick="downloadFile()">💾 SAVE FILE</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-action copy-btn" onclick="copyCode()">📄 Copy</button>
+          <button class="btn-action save-btn" onclick="downloadFile()">💾 SAVE</button>
         </div>
       </div>
       <textarea id="output-code" class="code-box" readonly></textarea>
@@ -174,247 +140,104 @@
 
   <script src="assets/js/projects.js"></script>
   <script>
-    let data = { profile: { social: {} }, resume: { publications: [], experience: [], education: [], certificates: [], skills: [] }, projects: [] };
-    if (window.data) data = window.data; else if (window.projects) data.projects = window.projects;
-    if(!data.resume.publications) data.resume.publications = [];
+    const EMPTY = () => ({ profile:{social:{},hobbies:[]}, projects:[], journal:[], ideas:[], timeline:[], courses:[], skills:[],
+      config:{filters:[{id:'software',label:'Software & Games'},{id:'technical-design',label:'Technical Design'},{id:'hardware',label:'Hardware'}]} });
+    let data = window.data ? window.data : EMPTY();
+    ['journal','ideas','timeline','courses','skills','projects'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
+    data.profile = data.profile || {}; data.profile.social = data.profile.social || {};
+    let cur = -1;
+    const $ = id => document.getElementById(id);
+    const a = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');   // attribute
+    const t = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;');                           // text
+    const today = () => new Date().toISOString().slice(0,10);
 
-    let activeProjectIndex = -1;
+    /* Tabs */
+    $('tabs').addEventListener('click', e => {
+      const b = e.target.closest('.tab-btn'); if (!b) return;
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.tab-content').forEach(x => x.classList.toggle('active', x.id === 'tab-' + b.dataset.t));
+    });
 
-    function init() { loadProfile(); loadResume(); loadProjectsSidebar(); updateOutput(); }
-    
-    function createNewPortfolio() {
-        if(confirm('All data will be deleted and a new portfolio will be created. Are you sure?')) {
-            data = { 
-                profile: { social: {} }, 
-                resume: { publications: [], experience: [], education: [], certificates: [], skills: [] }, 
-                projects: [] 
-            };
-            activeProjectIndex = -1;
-            document.getElementById('project-form-container').style.display = 'none';
-            init();
-            alert('Editor cleared. You can start building your new portfolio.');
-        }
+    function createNew() {
+      if (!confirm('All data will be erased and a blank site started. Are you sure?')) return;
+      data = EMPTY(); cur = -1; $('project-form').style.display = 'none'; init();
     }
 
-    function switchTab(name) {
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById('tab-' + name).classList.add('active');
-        document.querySelector(`button[onclick="switchTab('${name}')"]`).classList.add('active');
-        document.getElementById('tab-projects').style.display = name === 'projects' ? 'block' : 'none';
-    }
-
-    // PROFILE
+    /* PROFILE */
+    const PF = ['name','role','tagline','image','bio','email','location'];
+    const SOC = ['github','linkedin','instagram','youtube','x'];
     function loadProfile() {
-        const p = data.profile || {}; const s = p.social || {};
-        ['name','role','img','cv','bio','email','loc'].forEach(k => {
-             const el = document.getElementById('prof-'+k);
-             if(el) el.value = p[k==='img'?'image':k==='loc'?'location':k==='cv'?'cvPath':k]||"";
-        });
-        ['github','linkedin','insta','youtube','x'].forEach(k => {
-             const el = document.getElementById('prof-'+k);
-             if(el) el.value = s[k]||"";
-        });
+      const p = data.profile;
+      PF.forEach(k => $('prof-' + k).value = p[k] || '');
+      SOC.forEach(k => $('prof-' + k).value = p.social[k] || '');
+      $('prof-hobbies').value = (p.hobbies || []).join(', ');
+    }
+    function updateProfile() {
+      const p = data.profile;
+      PF.forEach(k => p[k] = $('prof-' + k).value);
+      SOC.forEach(k => p.social[k] = $('prof-' + k).value);
+      p.hobbies = $('prof-hobbies').value.split(',').map(s => s.trim()).filter(Boolean);
+      out();
     }
 
-    function updateData() {
-        data.profile = {
-            name: document.getElementById('prof-name').value,
-            role: document.getElementById('prof-role').value,
-            image: document.getElementById('prof-img').value,
-            cvPath: document.getElementById('prof-cv').value,
-            bio: document.getElementById('prof-bio').value,
-            email: document.getElementById('prof-email').value,
-            location: document.getElementById('prof-loc').value,
-            social: {
-                github: document.getElementById('prof-github').value,
-                linkedin: document.getElementById('prof-linkedin').value,
-                instagram: document.getElementById('prof-insta').value,
-                youtube: document.getElementById('prof-youtube').value,
-                x: document.getElementById('prof-x').value
-            }
-        };
-        updateOutput();
-    }
-
-    function getProjectSelectHTML(currentVal, expIdx, projIdx) {
-        let opts = '<option value="">-- No Connection --</option>';
-        data.projects.forEach(p => {
-            if(p.id) {
-                const sel = p.id === currentVal ? 'selected' : '';
-                opts += `<option value="${p.id}" ${sel}>📂 ${p.name} (ID: ${p.id})</option>`;
-            }
-        });
-        let isExternal = currentVal && currentVal.startsWith('http');
-        if(isExternal) {
-             opts += `<option value="${currentVal}" selected>🔗 External Link: ${currentVal}</option>`;
-        }
-        return `<select style="border: 2px solid #3b82f6; width:100%;" onchange="updExpProj(${expIdx}, ${projIdx}, 'link', this.value)">${opts}</select>`;
-    }
-
-    // RESUME
-    function loadResume() {
-        renderList('pub-list', data.resume.publications, pubTemplate);
-        
-        const expDiv = document.getElementById('exp-list'); expDiv.innerHTML='';
-        (data.resume.experience||[]).forEach((item, i) => {
-            const div = document.createElement('div'); div.className='list-item';
-            let projectsHtml = '';
-            (item.projects || []).forEach((proj, pIndex) => {
-                const selectBox = getProjectSelectHTML(proj.link, i, pIndex);
-                projectsHtml += `
-                <div class="sub-project-item">
-                    <div class="sub-header">PROJECT #${pIndex+1} <button class="btn-remove" onclick="removeExpProject(${i}, ${pIndex})" style="padding:2px 6px;">Delete</button></div>
-                    <div class="form-grid" style="margin-bottom:0; gap:10px;">
-                        <div class="full-width"><input type="text" placeholder="Project Title" value="${proj.title||''}" oninput="updExpProj(${i}, ${pIndex}, 'title', this.value)"></div>
-                        <div class="full-width">
-                             <label style="color:#60a5fa;">LINKED PROJECT</label>
-                             ${selectBox}
-                             <div style="font-size:10px; color:#64748b; margin-top:4px;">* Create the project in the "Projects" tab first to see it here.</div>
-                        </div>
-                        <div class="full-width"><textarea placeholder="Project Details" style="height:60px;" oninput="updExpProj(${i}, ${pIndex}, 'desc', this.value)">${proj.desc||''}</textarea></div>
-                    </div>
-                </div>`;
-            });
-            div.innerHTML = `
-            <div class="list-item-header">EXPERIENCE #${i+1} <button class="btn-remove" onclick="removeItem('experience', ${i})">DELETE</button></div>
-            <div class="form-grid">
-                <div><label>Role</label><input type="text" value="${item.role||''}" oninput="updRes('experience',${i},'role',this.value)"></div>
-                <div><label>Company</label><input type="text" value="${item.company||''}" oninput="updRes('experience',${i},'company',this.value)"></div>
-                <div><label>Date Range</label><input type="text" value="${item.date||''}" oninput="updRes('experience',${i},'date',this.value)"></div>
-                <div class="full-width"><label>General Description</label><textarea style="height:60px;" oninput="updRes('experience',${i},'desc',this.value)">${item.desc||''}</textarea></div>
-            </div>
-            <div class="sub-projects-container">
-                <label>PROJECTS FOR THIS JOB</label>
-                <div id="exp-proj-list-${i}">${projectsHtml}</div>
-                <button class="btn-add-sub" onclick="addExpProject(${i})">+ Add Project to Experience</button>
-            </div>`;
-            expDiv.appendChild(div);
-        });
-
-        renderList('edu-list', data.resume.education, eduTemplate);
-        renderList('cert-list', data.resume.certificates, certTemplate);
-        document.getElementById('skills-text').value = (data.resume.skills || []).join(', ');
-    }
-
-    function renderList(id, arr, tpl) {
-        const c = document.getElementById(id); c.innerHTML='';
-        arr.forEach((it,i) => { const d=document.createElement('div'); d.className='list-item'; d.innerHTML=tpl(it,i); c.appendChild(d); });
-    }
-    
-    function addExpProject(expIndex) {
-        if(!data.resume.experience[expIndex].projects) data.resume.experience[expIndex].projects = [];
-        data.resume.experience[expIndex].projects.push({title:"", desc:"", link:""});
-        loadResume(); updateOutput();
-    }
-    function removeExpProject(expIndex, projIndex) {
-        if(confirm('Delete project?')) {
-            data.resume.experience[expIndex].projects.splice(projIndex, 1);
-            loadResume(); updateOutput();
-        }
-    }
-    function updExpProj(expIndex, projIndex, key, value) {
-        data.resume.experience[expIndex].projects[projIndex][key] = value;
-        updateOutput(); 
-    }
-
-    const pubTemplate = (item, i) => `
-        <div class="list-item-header">PUBLICATION #${i+1} <button class="btn-remove" onclick="removeItem('publications', ${i})">DELETE</button></div>
-        <div class="form-grid">
-            <div class="full-width"><label>Article Title</label><input type="text" value="${item.title||''}" oninput="updRes('publications',${i},'title',this.value)"></div>
-            <div><label>Publisher / Journal</label><input type="text" value="${item.journal||''}" oninput="updRes('publications',${i},'journal',this.value)"></div>
-            <div><label>Date</label><input type="text" value="${item.date||''}" oninput="updRes('publications',${i},'date',this.value)"></div>
-            <div class="full-width"><label>Link (URL)</label><input type="text" value="${item.link||''}" oninput="updRes('publications',${i},'link',this.value)"></div>
-        </div>`;
-    
-    const eduTemplate = (item, i) => `
-        <div class="list-item-header">EDUCATION #${i+1} <button class="btn-remove" onclick="removeItem('education', ${i})">DELETE</button></div>
-        <div class="form-grid">
-            <div><label>Degree</label><input type="text" value="${item.degree||''}" oninput="updRes('education',${i},'degree',this.value)"></div>
-            <div><label>School</label><input type="text" value="${item.school||''}" oninput="updRes('education',${i},'school',this.value)"></div>
-            <div class="full-width"><label>Date Range</label><input type="text" value="${item.date||''}" oninput="updRes('education',${i},'date',this.value)"></div>
-            <div class="full-width"><label>Description / Details</label><textarea style="height:60px;" oninput="updRes('education',${i},'desc',this.value)">${item.desc||''}</textarea></div>
-        </div>`;
-    
-    const certTemplate = (item, i) => `
-        <div class="list-item-header">CERTIFICATE #${i+1} <button class="btn-remove" onclick="removeItem('certificates', ${i})">DELETE</button></div>
-        <div class="form-grid">
-            <div><label>Name</label><input type="text" value="${item.title||''}" oninput="updRes('certificates',${i},'title',this.value)"></div>
-            <div><label>Issuer</label><input type="text" value="${item.issuer||''}" oninput="updRes('certificates',${i},'issuer',this.value)"></div>
-            <div class="full-width"><label>Image Path (JPG)</label><input type="text" value="${item.image||''}" oninput="updRes('certificates',${i},'image',this.value)"></div>
-            <div class="full-width"><label>Verification Link (URL)</label><input type="text" value="${item.link||''}" oninput="updRes('certificates',${i},'link',this.value)"></div>
-            <div class="full-width"><label>Short Description</label><textarea style="height:60px;" oninput="updRes('certificates',${i},'desc',this.value)">${item.desc||''}</textarea></div>
-        </div>`;
-
-    function addPublication() { data.resume.publications.push({}); loadResume(); updateOutput(); }
-    function addExperience() { data.resume.experience.push({projects:[]}); loadResume(); updateOutput(); }
-    function addEducation() { data.resume.education.push({}); loadResume(); updateOutput(); }
-    function addCertificate() { data.resume.certificates.push({}); loadResume(); updateOutput(); }
-    function removeItem(t, i) { if(confirm('Delete?')) { data.resume[t].splice(i,1); loadResume(); updateOutput(); } }
-    function updRes(t, i, k, v) { data.resume[t][i][k] = v; updateOutput(); }
-    function updateSkills() { data.resume.skills = document.getElementById('skills-text').value.split(',').map(s=>s.trim()).filter(s=>s); updateOutput(); }
-
-    // PROJECTS
-    function loadProjectsSidebar() {
-        const l = document.getElementById('proj-list-ul'); l.innerHTML='';
-        data.projects.forEach((p,i) => { const li=document.createElement('li'); li.innerText=p.name||'(No Name)'; if(i===activeProjectIndex) li.classList.add('active'); li.onclick=()=>selProj(i); l.appendChild(li); });
+    /* PROJECTS */
+    function loadSidebar() {
+      $('proj-list-ul').innerHTML = '';
+      data.projects.forEach((p, i) => { const li = document.createElement('li'); li.textContent = p.name || '(untitled)'; if (i === cur) li.className = 'active'; li.onclick = () => selProj(i); $('proj-list-ul').appendChild(li); });
     }
     function selProj(i) {
-        activeProjectIndex=i; loadProjectsSidebar(); document.getElementById('project-form-container').style.display='block';
-        const p=data.projects[i];
-        ['name','date','id','role','tagline','coverImage','shortDesc','longDesc'].forEach(k => {
-             const el = document.getElementById('proj-'+ (k==='coverImage'?'cover':k==='shortDesc'?'short':k==='longDesc'?'long':k));
-             if(el) el.value = p[k]||"";
-        });
-        document.getElementById('proj-types').value = (p.types||[]).join(', ');
-        renGal(); renLink();
+      cur = i; loadSidebar(); $('project-form').style.display = 'block';
+      const p = data.projects[i];
+      ['name','date','id','role','tagline','coverImage','shortDesc','longDesc','emoji'].forEach(k => $('proj-' + k).value = p[k] || '');
+      $('proj-status').value = p.status || 'done';
+      $('proj-types').value = (p.types || []).join(', ');
+      renGal(); renLink();
     }
+    function pf(k, v) { if (cur < 0) return; data.projects[cur][k] = v; if (k === 'name') loadSidebar(); out(); }
+    function pTypes(v) { if (cur < 0) return; data.projects[cur].types = v.split(',').map(s => s.trim()).filter(Boolean); out(); }
+    function addProject() { data.projects.unshift({ name:'New project', date:today().slice(0,7), types:['software'], status:'active', gallery:[], links:[] }); selProj(0); out(); }
+    function deleteProject() { if (!confirm('Delete this project?')) return; data.projects.splice(cur, 1); cur = -1; $('project-form').style.display = 'none'; loadSidebar(); out(); }
     function renGal() {
-        const c=document.getElementById('proj-gallery-list'); c.innerHTML='';
-        (data.projects[activeProjectIndex].gallery||[]).forEach((it,i) => {
-            const d=document.createElement('div'); d.className='gallery-item-row';
-            d.innerHTML=`<select onchange="updGal(${i},'type',this.value)"><option value="image" ${it.type==='image'?'selected':''}>Image</option><option value="youtube" ${it.type==='youtube'?'selected':''}>YouTube</option></select><input value="${it.src||''}" placeholder="Path or URL" oninput="updGal(${i},'src',this.value)"><button class="btn-remove" onclick="delGal(${i})">X</button>`;
-            c.appendChild(d);
-        });
+      const g = data.projects[cur].gallery || [];
+      $('gal-list').innerHTML = g.map((it, i) => `<div class="gallery-item-row"><select onchange="updGal(${i},'type',this.value)"><option value="image"${it.type==='image'?' selected':''}>Image</option><option value="youtube"${it.type==='youtube'?' selected':''}>YouTube</option></select><input value="${a(it.src)}" placeholder="Path or URL" oninput="updGal(${i},'src',this.value)"><button class="btn-remove" onclick="delGal(${i})">X</button></div>`).join('');
     }
     function renLink() {
-        const c=document.getElementById('proj-links-list'); c.innerHTML='';
-        (data.projects[activeProjectIndex].links||[]).forEach((it,i) => {
-            const d=document.createElement('div'); d.className='gallery-item-row';
-            d.innerHTML=`<input value="${it.label||''}" placeholder="Label" oninput="updLink(${i},'label',this.value)"><input value="${it.url||''}" placeholder="Url" oninput="updLink(${i},'url',this.value)"><button class="btn-remove" onclick="delLink(${i})">X</button>`;
-            c.appendChild(d);
-        });
+      const l = data.projects[cur].links || [];
+      $('link-list').innerHTML = l.map((it, i) => `<div class="gallery-item-row link-row"><input value="${a(it.label)}" placeholder="Label" oninput="updLink(${i},'label',this.value)"><input value="${a(it.url)}" placeholder="URL" oninput="updLink(${i},'url',this.value)"><button class="btn-remove" onclick="delLink(${i})">X</button></div>`).join('');
     }
-    function addProjGalleryItem() { if(!data.projects[activeProjectIndex].gallery) data.projects[activeProjectIndex].gallery=[]; data.projects[activeProjectIndex].gallery.push({type:'image'}); renGal(); updateOutput(); }
-    function updGal(i,k,v) { data.projects[activeProjectIndex].gallery[i][k]=v; updateOutput(); }
-    function delGal(i) { data.projects[activeProjectIndex].gallery.splice(i,1); renGal(); updateOutput(); }
-    function addProjLinkItem() { if(!data.projects[activeProjectIndex].links) data.projects[activeProjectIndex].links=[]; data.projects[activeProjectIndex].links.push({}); renLink(); updateOutput(); }
-    function updLink(i,k,v) { data.projects[activeProjectIndex].links[i][k]=v; updateOutput(); }
-    function delLink(i) { data.projects[activeProjectIndex].links.splice(i,1); renLink(); updateOutput(); }
-    function addProject() { data.projects.unshift({name:'New Project', date: new Date().toISOString().slice(0,7), types:['software']}); selProj(0); updateOutput(); }
-    function deleteProject() { if(confirm('Delete Project?')) { data.projects.splice(activeProjectIndex,1); activeProjectIndex=-1; document.getElementById('project-form-container').style.display='none'; loadProjectsSidebar(); updateOutput(); } }
-    function updateProjectField(k,v) { if(activeProjectIndex<0)return; data.projects[activeProjectIndex][k]=v; if(k==='name') loadProjectsSidebar(); updateOutput(); }
-    function updateProjectTypes(v) { if(activeProjectIndex<0)return; data.projects[activeProjectIndex].types=v.split(',').map(s=>s.trim()); updateOutput(); }
+    const P = () => data.projects[cur];
+    function addGal() { (P().gallery = P().gallery || []).push({ type:'image', src:'' }); renGal(); out(); }
+    function updGal(i, k, v) { P().gallery[i][k] = v; out(); }
+    function delGal(i) { P().gallery.splice(i, 1); renGal(); out(); }
+    function addLink() { (P().links = P().links || []).push({ label:'', url:'' }); renLink(); out(); }
+    function updLink(i, k, v) { P().links[i][k] = v; out(); }
+    function delLink(i) { P().links.splice(i, 1); renLink(); out(); }
 
-    function updateOutput() {
-        const code = `// assets/js/projects.js\n// v7.1 Data File\n\nwindow.data = ${JSON.stringify(data, null, 2)};`;
-        document.getElementById('output-code').value = code;
+    /* OUTPUT */
+    function out() {
+      $('output-code').value = `// assets/js/projects.js\n// v8.0 Hobby edition — data file (generated by editor.html)\n\nwindow.data = ${JSON.stringify(data, null, 2)};\n`;
     }
-    function copyCode() { navigator.clipboard.writeText(document.getElementById('output-code').value).then(()=>alert('Code copied to clipboard!')); }
+    function copyCode() { navigator.clipboard.writeText($('output-code').value).then(() => alert('Copied!')); }
     function downloadFile() {
-        const b = new Blob([document.getElementById('output-code').value], {type:'text/javascript'});
-        const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='projects.js'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      const b = new Blob([$('output-code').value], { type:'text/javascript' });
+      const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = 'projects.js';
+      document.body.appendChild(l); l.click(); document.body.removeChild(l);
     }
     function downloadShareFile() {
-        const p = data.projects[activeProjectIndex];
-        if(!p) { alert("Please select a project first."); return; }
-        let imgUrl = p.coverImage;
-        if(!imgUrl.startsWith('http')) { imgUrl = 'https://bahadirkus.github.io/' + imgUrl; }
-        const htmlContent = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${p.name} | Bahadır Kuş</title><meta property="og:title" content="${p.name}"><meta property="og:description" content="${p.shortDesc}"><meta property="og:image" content="${imgUrl}"><meta property="og:url" content="https://bahadirkus.github.io/${p.id}.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imgUrl}"><meta http-equiv="refresh" content="0; url=https://bahadirkus.github.io/#${p.id}"><script>window.location.href="https://bahadirkus.github.io/#${p.id}";<\/script></head><body>Redirecting...</body></html>`;
-        const b = new Blob([htmlContent], {type:'text/html'});
-        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (p.id || 'project') + '.html'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      const p = data.projects[cur]; if (!p) return alert('Select a project first.');
+      const base = 'https://bahadirkus.github.io/';
+      const img = !p.coverImage ? '' : (p.coverImage.startsWith('http') ? p.coverImage : base + p.coverImage);
+      const e = s => String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${e(p.name)} | Bahadır's Workshop</title><meta property="og:title" content="${e(p.name)}"><meta property="og:description" content="${e(p.shortDesc)}"><meta property="og:image" content="${e(img)}"><meta property="og:url" content="${base}${e(p.id)}.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0; url=${base}#${e(p.id)}"></head><body>Redirecting...</body></html>`;
+      const b = new Blob([html], { type:'text/html' });
+      const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = (p.id || 'proje') + '.html';
+      document.body.appendChild(l); l.click(); document.body.removeChild(l);
     }
 
+    function init() {
+      loadProfile(); loadSidebar();
+      out();
+    }
     window.onload = init;
   </script>
 </body>
