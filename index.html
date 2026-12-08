@@ -3,225 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bahadır's Workshop</title>
+  <title>Bahadır Kuş · Side Projects</title>
   <link rel="icon" type="image/png" href="assets/images/profile/icon.png">
 
-  <meta name="description" content="Bahadır Kuş's hobby page: games, simulations, electronics and technical design.">
-  <meta property="og:title" content="Bahadır's Workshop">
-  <meta property="og:description" content="Hobby projects in software, games and hardware.">
+  <meta name="description" content="Bahadır Kuş, Production & Engineering Director at Gombo Group. Side projects in software, simulation and hardware.">
+  <meta property="og:title" content="Bahadır Kuş · Side Projects">
+  <meta property="og:description" content="Software, simulation and hardware projects built in my spare time.">
   <meta property="og:image" content="https://bahadirkus.github.io/assets/images/profile/bahadir-profile.jpg">
   <meta property="og:url" content="https://bahadirkus.github.io/">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:card" content="summary">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <style>
-    :root { --bg:#fbf7f0; --bg2:#f3ece0; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#e8e0d2; --accent:#d9480f; --accent-soft:#fff0e6; --side:#1c1917; --chip:#f3ece0; --ok:#2f9e44; --warn:#e8590c; --idea:#7048e8; }
-    [data-theme="dark"] { --bg:#14110f; --bg2:#1c1815; --card:#201b18; --text:#f1ebe3; --muted:#a8a095; --border:#332d27; --accent:#ff8a4c; --accent-soft:#2c1f17; --side:#0b0908; --chip:#2a241f; }
+    :root {
+      --bg:#ffffff; --surface:#f7f8fa; --text:#111827; --muted:#5b6472; --faint:#8a93a0;
+      --border:#e5e7eb; --accent:#1e293b; --accent-text:#ffffff; --link:#1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0f1115; --surface:#171a20; --text:#e8eaed; --muted:#a3aab5; --faint:#7d8592;
+              --border:#262a32; --accent:#e8eaed; --accent-text:#0f1115; --link:#8ab4f8; }
+    }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; transition:background .25s,color .25s; }
+    html { -webkit-text-size-adjust:100%; }
+    body { font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
     body.no-scroll { overflow:hidden; }
-    a { text-decoration:none; color:inherit; }
-    button { font-family:inherit; }
-    .page { max-width:1200px; margin:0 auto; padding:40px 20px 60px; }
-    .layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:flex-start; }
+    a { color:inherit; }
+    button { font:inherit; color:inherit; }
+    .wrap { max-width:1040px; margin:0 auto; padding:56px 24px 40px; }
 
-    /* PRELOADER */
-    #preloader { position:fixed; inset:0; background:var(--side); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .5s, visibility .5s; cursor:pointer; }
-    body.loaded #preloader { opacity:0; visibility:hidden; pointer-events:none; }
-    .prop { font-size:64px; animation:spin 0.6s linear infinite; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-    .loader-text { font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:2px; color:#ff8a4c; text-transform:uppercase; }
-    .progress-track { width:220px; height:3px; background:rgba(255,138,76,.15); border-radius:4px; overflow:hidden; }
-    .progress-bar { height:100%; width:0; background:#ff8a4c; }
+    /* HEADER */
+    header.intro { display:grid; grid-template-columns:96px 1fr; gap:24px; align-items:start; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .avatar { width:96px; height:96px; border-radius:50%; object-fit:cover; background:var(--surface); }
+    h1 { font-size:28px; font-weight:700; letter-spacing:-.4px; line-height:1.2; }
+    .role { font-size:15px; color:var(--muted); margin-top:4px; }
+    .bio { font-size:15px; color:var(--text); margin-top:16px; max-width:680px; white-space:pre-line; }
+    .links { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:16px; font-size:14px; }
+    .links a { color:var(--link); text-decoration:none; }
+    .links a:hover { text-decoration:underline; }
+    .links span { color:var(--faint); }
 
-    /* SIDEBAR */
-    .sidebar { position:sticky; top:32px; background:var(--side); color:#f5f0e8; border-radius:24px; padding:32px 24px; display:flex; flex-direction:column; gap:22px; align-items:center; box-shadow:0 20px 40px -12px rgba(0,0,0,.35); }
-    .profile-photo { width:140px; height:140px; border-radius:36px; overflow:hidden; border:2px solid rgba(255,255,255,.12); background:#000; }
-    .profile-photo img { width:100%; height:100%; object-fit:cover; }
-    .profile-name { font-size:22px; font-weight:700; text-align:center; }
-    .pill { display:inline-flex; align-items:center; gap:8px; margin-top:8px; padding:7px 12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:999px; font-size:11.5px; font-weight:600; color:#d6cfc4; }
-    .pill i { width:8px; height:8px; border-radius:50%; background:#ff8a4c; box-shadow:0 0 8px #ff8a4c; flex-shrink:0; }
-    .side-tagline { font-size:13px; color:#c9c1b5; text-align:center; }
-    .hobby-tags { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
-    .hobby-tags span { font-size:11.5px; padding:4px 9px; border-radius:999px; background:rgba(255,255,255,.06); color:#e6dfd3; }
-    .profile-social { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
-    .social-btn { width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; transition:.2s; }
-    .social-btn:hover { background:#fff; transform:translateY(-2px); }
-    .social-btn img { width:18px; height:18px; filter:invert(1); opacity:.85; }
-    .social-btn:hover img { filter:invert(0); }
-    .contact-list { width:100%; display:flex; flex-direction:column; gap:10px; }
-    .contact-card { display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); transition:.2s; }
-    a.contact-card:hover { background:rgba(255,255,255,.09); }
-    .contact-icon { width:34px; height:34px; border-radius:10px; background:#292524; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:16px; }
-    .contact-text { display:flex; flex-direction:column; overflow:hidden; }
-    .contact-label { font-size:10px; text-transform:uppercase; color:#a8a095; letter-spacing:.5px; }
-    .contact-value { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .theme-btn { width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:transparent; color:#e6dfd3; cursor:pointer; font-size:13px; transition:.2s; }
-    .theme-btn:hover { background:rgba(255,255,255,.08); }
+    /* PROJECTS */
+    .section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin:36px 0 20px; }
+    h2 { font-size:18px; font-weight:600; }
+    h2 small { font-size:14px; font-weight:400; color:var(--faint); margin-left:6px; }
+    .filters { display:flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:3px; }
+    .filter-btn { border:0; background:transparent; padding:6px 12px; border-radius:6px; font-size:13px; color:var(--muted); cursor:pointer; }
+    .filter-btn.active { background:var(--bg); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+    .filter-btn:focus-visible, .card:focus-visible { outline:2px solid var(--link); outline-offset:2px; }
 
-    /* MAIN */
-    .main-card { background:var(--card); border:1px solid var(--border); border-radius:24px; padding:32px; min-height:80vh; }
-    .hero { background:var(--accent-soft); border:1px solid var(--border); border-radius:18px; padding:22px 24px; margin-bottom:22px; }
-    .hero h1 { font-size:26px; letter-spacing:-.3px; }
-    .hero p { color:var(--muted); font-size:14px; margin-top:6px; white-space:pre-line; }
-    .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
-    .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 14px; font-size:12px; color:var(--muted); }
-    .stat b { display:block; font-size:18px; color:var(--text); }
-    .top-tabs { display:flex; background:var(--chip); padding:4px; border-radius:12px; flex-wrap:wrap; gap:2px; margin-bottom:22px; }
-    .tab-btn { padding:8px 18px; border-radius:8px; font-size:13px; font-weight:500; border:none; background:transparent; cursor:pointer; color:var(--muted); transition:.2s; }
-    .tab-btn.active { background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12); }
-    .tab-section { display:none; animation:fadeIn .3s ease; }
-    .tab-section.active { display:block; }
-    @keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:20px; }
+    .card { border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; background:var(--bg); display:flex; flex-direction:column; transition:border-color .15s; }
+    .card:hover { border-color:var(--faint); }
+    .thumb { aspect-ratio:16/10; background:var(--surface); overflow:hidden; }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .card-body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; flex:1; }
+    .card-meta { font-size:12px; color:var(--faint); }
+    .card-title { font-size:15.5px; font-weight:600; line-height:1.35; }
+    .card-desc { font-size:13.5px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .card-tech { font-size:12px; color:var(--faint); margin-top:auto; padding-top:8px; }
 
-    /* FILTERS */
-    .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px; }
-    .search { flex:1; min-width:180px; padding:9px 14px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px; }
-    .search:focus { outline:2px solid var(--accent); outline-offset:1px; }
-    .filter-btn { border-radius:999px; padding:7px 14px; font-size:13px; border:1px solid var(--border); background:var(--card); color:var(--muted); cursor:pointer; transition:.2s; }
-    .filter-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .empty { color:var(--muted); font-size:14px; padding:30px 0; text-align:center; }
-
-    /* PROJECT CARDS */
-    .projects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
-    .project-card { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; cursor:pointer; transition:transform .2s, box-shadow .2s; display:flex; flex-direction:column; }
-    .project-card:hover { transform:translateY(-3px); box-shadow:0 12px 24px rgba(0,0,0,.12); }
-    .project-image { height:180px; background:var(--bg2); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
-    .project-image img { width:100%; height:100%; object-fit:cover; transition:.3s; }
-    .project-card:hover .project-image img { scale:1.05; }
-    .project-image .ph { font-size:56px; }
-    .badge { position:absolute; top:10px; left:10px; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; color:#fff; }
-    .badge.done { background:var(--ok); } .badge.active { background:var(--warn); } .badge.idea { background:var(--idea); }
-    .project-text { padding:16px 18px 18px; display:flex; flex-direction:column; gap:4px; flex:1; }
-    .project-meta { font-size:11px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:.3px; }
-    .project-title { font-size:16px; font-weight:700; }
-    .project-date { font-size:12px; color:var(--muted); }
-    .project-desc { font-size:13.5px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; }
-    .project-tech { font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--muted); background:var(--chip); padding:4px 8px; border-radius:6px; align-self:flex-start; margin-top:auto; }
-    .project-text .project-tech { margin-top:10px; }
-
-    /* JOURNAL / IDEAS / JOURNEY */
-    .journal-item, .idea-card { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:14px; }
-    .journal-item h3, .idea-card h3 { font-size:15px; }
-    .journal-item .meta { font-size:12px; color:var(--accent); font-weight:600; }
-    .journal-item p, .idea-card p { font-size:14px; color:var(--muted); margin-top:4px; white-space:pre-line; }
-    .ideas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
-    .idea-card { margin:0; }
-    .idea-card .emo { font-size:28px; }
-    .block { background:var(--bg); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:20px; }
-    .block h3 { font-size:15px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px; }
-    .tl { list-style:none; border-left:2px solid var(--border); padding-left:18px; }
-    .tl li { position:relative; margin-bottom:14px; font-size:14px; color:var(--muted); }
-    .tl li::before { content:""; position:absolute; left:-25px; top:6px; width:10px; height:10px; border-radius:50%; background:var(--accent); }
-    .tl b { color:var(--text); margin-right:8px; }
-    .skill-tags { display:flex; flex-wrap:wrap; gap:8px; }
-    .skill-tag { font-size:12px; border-radius:6px; padding:6px 12px; background:var(--chip); color:var(--text); }
-    .courses-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
-    .cert-card { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; transition:transform .2s; }
-    .cert-card:hover { transform:translateY(-3px); }
-    .cert-card img { width:100%; height:110px; object-fit:cover; border-bottom:1px solid var(--border); display:block; }
-    .cert-info { padding:10px; }
-    .cert-info h4 { font-size:13px; }
-    .cert-info span { font-size:11px; color:var(--muted); }
-
-    footer { text-align:center; color:var(--muted); font-size:12px; margin-top:28px; }
+    footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--border); font-size:13px; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 
     /* MODAL */
-    .project-modal { position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(5px); z-index:1000; display:none; justify-content:center; align-items:center; padding:20px; }
-    .project-modal.open { display:flex; animation:fadeIn .2s ease-out; }
-    .project-modal-content { background:var(--card); color:var(--text); width:100%; max-width:1000px; border-radius:20px; overflow:hidden; max-height:90vh; display:flex; flex-direction:column; }
-    .project-modal-header { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
-    .project-modal-header h2 { font-size:18px; }
-    .project-modal-close { font-size:28px; background:none; border:none; cursor:pointer; color:var(--muted); }
-    .project-modal-body { display:flex; gap:28px; padding:24px; overflow-y:auto; }
-    .modal-text { flex:1; display:flex; flex-direction:column; }
-    .modal-gallery { flex:1.5; display:flex; flex-direction:column; gap:14px; }
-    .modal-main-media { width:100%; height:400px; background:var(--bg2); border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); flex-shrink:0; }
-    .modal-main-media img { width:100%; height:100%; object-fit:contain; }
-    .modal-main-media iframe { width:100%; height:100%; border:0; }
-    .modal-thumbs { display:flex; flex-wrap:wrap; gap:10px; }
-    .modal-thumb { width:80px; height:60px; border-radius:8px; overflow:hidden; cursor:pointer; opacity:.6; border:2px solid transparent; background:var(--bg2); }
-    .modal-thumb.active { opacity:1; border-color:var(--accent); }
-    .modal-thumb img { width:100%; height:100%; object-fit:cover; }
-    .modal-link { color:var(--accent); font-weight:600; display:block; margin-bottom:6px; font-size:14px; }
+    .modal { position:fixed; inset:0; background:rgba(15,17,21,.6); z-index:100; display:none; justify-content:center; align-items:center; padding:20px; }
+    .modal.open { display:flex; }
+    .modal-box { background:var(--bg); width:100%; max-width:980px; max-height:90vh; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; border:1px solid var(--border); }
+    .modal-head { padding:16px 22px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .modal-head h3 { font-size:17px; font-weight:600; }
+    .modal-head .sub { font-size:12.5px; color:var(--faint); }
+    .close { border:0; background:none; font-size:26px; line-height:1; cursor:pointer; color:var(--muted); padding:2px 6px; }
+    .modal-body { display:flex; gap:26px; padding:22px; overflow-y:auto; }
+    .m-text { flex:1; min-width:0; }
+    .m-text p { font-size:14px; line-height:1.7; white-space:pre-line; color:var(--text); }
+    .m-links { display:flex; flex-wrap:wrap; gap:6px 16px; margin-bottom:14px; font-size:14px; }
+    .m-links a { color:var(--link); text-decoration:none; }
+    .m-links a:hover { text-decoration:underline; }
+    .m-tech { font-size:12.5px; color:var(--faint); margin-top:16px; }
+    .m-gallery { flex:1.4; min-width:0; display:flex; flex-direction:column; gap:10px; }
+    .m-media { width:100%; aspect-ratio:16/10; background:var(--surface); border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .m-media img { width:100%; height:100%; object-fit:contain; }
+    .m-media iframe { width:100%; height:100%; border:0; }
+    .m-thumbs { display:flex; flex-wrap:wrap; gap:8px; }
+    .m-thumb { width:72px; height:50px; border-radius:6px; overflow:hidden; cursor:pointer; opacity:.55; border:2px solid transparent; background:var(--surface); padding:0; }
+    .m-thumb.active { opacity:1; border-color:var(--text); }
+    .m-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
 
-    @media (max-width:900px) { .layout{grid-template-columns:1fr} .sidebar{position:static} .project-modal-body{flex-direction:column} .modal-gallery{order:-1} .modal-main-media{height:250px} }
-    @media (max-width:520px) { .main-card{padding:20px} .projects-grid{grid-template-columns:1fr} }
-    @media (prefers-reduced-motion:reduce) { .prop{animation:none} *{transition:none!important;animation:none!important} }
+    @media (max-width:820px) { .modal-body { flex-direction:column; } .m-gallery { order:-1; } }
+    @media (max-width:560px) {
+      .wrap { padding:32px 18px 32px; }
+      header.intro { grid-template-columns:1fr; gap:16px; }
+      .avatar { width:80px; height:80px; }
+      h1 { font-size:24px; }
+      .grid { grid-template-columns:1fr; }
+      .filters { width:100%; }
+      .filter-btn { flex:1; padding:6px 6px; font-size:12.5px; white-space:nowrap; }
+    }
   </style>
 </head>
 <body>
 
-<div id="preloader" title="Click to skip">
-  <div class="prop">🚁</div>
-  <div class="loader-text" id="loader-msg">Opening workshop...</div>
-  <div class="progress-track"><div class="progress-bar" id="loader-bar"></div></div>
+<div class="wrap">
+  <header class="intro">
+    <img class="avatar" id="avatar" alt="Bahadır Kuş">
+    <div>
+      <h1 id="name">Bahadır Kuş</h1>
+      <div class="role" id="role"></div>
+      <p class="bio" id="bio"></p>
+      <nav class="links" id="links" aria-label="Contact"></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-head">
+      <h2>Side projects <small id="count"></small></h2>
+      <div class="filters" id="filters" role="tablist"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <footer>
+    <span>Personal projects built outside work. Not commercial.</span>
+    <span id="loc"></span>
+  </footer>
 </div>
 
-<div class="page">
-  <div class="layout">
-
-    <aside class="sidebar">
-      <div class="profile-photo"><img id="sidebar-img" alt="Profile photo"></div>
-      <div style="text-align:center">
-        <div class="profile-name" id="sidebar-name"></div>
-        <div class="pill"><i></i><span id="sidebar-role"></span></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><h3 id="m-title"></h3><div class="sub" id="m-sub"></div></div>
+      <button class="close" id="m-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-text" id="m-text">
+        <div class="m-links" id="m-links"></div>
+        <p id="m-desc"></p>
+        <div class="m-tech" id="m-tech"></div>
       </div>
-            <div class="profile-social" id="sidebar-social"></div>
-      <div class="contact-list">
-        <a class="contact-card" id="link-github" target="_blank" rel="noopener" style="display:none">
-          <div class="contact-icon">🐙</div>
-          <div class="contact-text"><span class="contact-label">GitHub</span><span class="contact-value" id="val-github"></span></div>
-        </a>
-        <a class="contact-card" id="link-email">
-          <div class="contact-icon">✉️</div>
-          <div class="contact-text"><span class="contact-label">Email</span><span class="contact-value" id="val-email"></span></div>
-        </a>
-        <div class="contact-card">
-          <div class="contact-icon">📍</div>
-          <div class="contact-text"><span class="contact-label">Location</span><span class="contact-value" id="val-loc"></span></div>
-        </div>
-      </div>
-      <button class="theme-btn" id="theme-btn" type="button">🌙 Dark mode</button>
-    </aside>
-
-    <main class="main-card">
-      <div class="hero">
-        <h1>Bahadır's Workshop</h1>
-        <p id="hero-bio"></p>
-        <div class="stats" id="stats"></div>
-      </div>
-
-      <section id="sec-portfolio" class="tab-section active">
-        <div class="toolbar">
-          <input class="search" id="search" type="search" placeholder="Search projects...">
-        </div>
-        <div class="toolbar" id="filters"></div>
-        <div class="projects-grid" id="projects-grid"></div>
-        <div class="empty" id="projects-empty" style="display:none">No projects match.</div>
-      </section>
-
-      <footer>This is a hobby site and is not commercial.</footer>
-    </main>
-  </div>
-</div>
-
-<div class="project-modal" id="project-modal" role="dialog" aria-modal="true">
-  <div class="project-modal-content">
-    <div class="project-modal-header"><h2 id="m-title"></h2><button class="project-modal-close" id="m-close" type="button" aria-label="Close">&times;</button></div>
-    <div class="project-modal-body">
-      <div class="modal-text" id="modal-text-col">
-        <div id="m-links"></div>
-        <p id="m-desc" style="font-size:14px;line-height:1.7;white-space:pre-line"></p>
-      </div>
-      <div class="modal-gallery" id="modal-gallery-col">
-        <div class="modal-main-media" id="m-media"></div>
-        <div class="modal-thumbs" id="m-thumbs"></div>
+      <div class="m-gallery" id="m-gallery">
+        <div class="m-media" id="m-media"></div>
+        <div class="m-thumbs" id="m-thumbs"></div>
       </div>
     </div>
   </div>
@@ -234,121 +158,106 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl = (u) => /^(https?:|mailto:|assets\/)/i.test(u || '') ? u : '#';
-  const STATUS = { done: 'Done', active: 'In progress', idea: 'Idea' };
+  const year = (d) => (d || '').slice(0, 4);
   const projects = (data.projects || []).slice().sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1));
-  let typeFilter = 'all', query = '';
+  let filter = 'all';
 
-  /* PRELOADER (short; click to skip) */
-  function runLoader() {
-    const bar = $('loader-bar'); let p = 0;
-    const done = () => document.body.classList.add('loaded');
-    $('preloader').addEventListener('click', done);
-    const iv = setInterval(() => { p += 7 + Math.random() * 8; if (p >= 100) { p = 100; clearInterval(iv); setTimeout(done, 150); } bar.style.width = p + '%'; }, 60);
-    setTimeout(done, 3000); // safety: never hang
-  }
-
-  /* THEME */
-  function setTheme(t) {
-    document.documentElement.setAttribute('data-theme', t);
-    try { localStorage.setItem('theme', t); } catch (e) {}
-    $('theme-btn').textContent = t === 'dark' ? '☀️ Light mode' : '🌙 Dark mode';
-  }
-
-  /* PROFILE */
   function renderProfile() {
-    const p = data.profile || {}, soc = p.social || {};
-    $('sidebar-name').textContent = p.name || 'Bahadır';
-    $('sidebar-role').textContent = p.role || 'Hobby';
-        $('sidebar-img').src = p.image || '';
-    $('hero-bio').textContent = p.bio || '';
-    $('val-email').textContent = p.email || '-';
-    $('link-email').href = p.email ? 'mailto:' + p.email : '#';
-    $('val-loc').textContent = p.location || '-';
-    const icons = { linkedin: 'linkedin', instagram: 'instagram', youtube: 'youtube', x: 'x' };
-    $('sidebar-social').innerHTML = Object.keys(icons).filter(k => soc[k])
-      .map(k => `<a class="social-btn" href="${esc(safeUrl(soc[k]))}" target="_blank" rel="noopener" aria-label="${k}"><img src="https://unpkg.com/simple-icons@v9/icons/${icons[k]}.svg" alt=""></a>`).join('');
-    if (soc.github) {
-      const g = $('link-github'); g.style.display = 'flex'; g.href = safeUrl(soc.github);
-      $('val-github').textContent = soc.github.split('/').filter(Boolean).pop();
-    }
-        $('stats').innerHTML = `<div class="stat"><b>${projects.length}</b>completed projects</div>`;
+    const p = data.profile || {}, s = p.social || {};
+    $('name').textContent = p.name || 'Bahadır Kuş';
+    $('role').textContent = p.role || '';
+    $('bio').textContent = p.bio || '';
+    $('avatar').src = p.image || '';
+    $('loc').textContent = p.location || '';
+    const links = [
+      s.linkedin && ['LinkedIn', s.linkedin],
+      s.website && ['Gombo Group', s.website],
+      s.github && ['GitHub', s.github],
+      s.youtube && ['YouTube', s.youtube],
+      p.email && [p.email, 'mailto:' + p.email]
+    ].filter(Boolean);
+    $('links').innerHTML = links.map(([label, url]) => {
+      const ext = /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : '';
+      return `<a href="${esc(safeUrl(url))}"${ext}>${esc(label)}</a>`;
+    }).join('');
   }
 
-  /* PROJECTS */
   function renderFilters() {
     const f = [{ id: 'all', label: 'All' }].concat((data.config && data.config.filters) || []);
-    $('filters').innerHTML = f.map(x => `<button class="filter-btn${x.id === typeFilter ? ' active' : ''}" data-f="${esc(x.id)}" type="button">${esc(x.label)}</button>`).join('');
+    $('filters').innerHTML = f.map(x => `<button class="filter-btn${x.id === filter ? ' active' : ''}" data-f="${esc(x.id)}" type="button" role="tab" aria-selected="${x.id === filter}">${esc(x.label)}</button>`).join('');
   }
+
   function matches(p) {
     const t = p.types || [];
-    const okType = typeFilter === 'all' || t.includes(typeFilter) || (typeFilter === 'technical-design' && t.includes('design'));
-    const hay = [p.name, p.tagline, p.shortDesc, p.role].join(' ').toLowerCase();
-    return okType && (!query || hay.includes(query));
+    return filter === 'all' || t.includes(filter) || (filter === 'technical-design' && t.includes('design'));
   }
+
   function renderProjects() {
     const list = projects.filter(matches);
-    $('projects-grid').innerHTML = list.map(p => {
-      const img = p.coverImage ? `<img src="${esc(p.coverImage)}" alt="${esc(p.name)}" loading="lazy">` : `<span class="ph">${esc(p.emoji || '🔧')}</span>`;
-      const st = '';
-      return `<article class="project-card" data-id="${esc(p.id)}" tabindex="0"><div class="project-image">${img}${st}</div><div class="project-text"><div class="project-meta">${esc(p.role)}</div><div class="project-title">${esc(p.name)}</div><div class="project-date">${esc(p.date)}</div><p class="project-desc">${esc(p.shortDesc || '')}</p><div class="project-tech">${esc(p.tagline || '')}</div></div></article>`;
+    $('count').textContent = list.length;
+    $('grid').innerHTML = list.map(p => {
+      const img = p.coverImage ? `<img src="${esc(p.coverImage)}" alt="" loading="lazy">` : '';
+      const meta = [year(p.date), p.role].filter(Boolean).join(' · ');
+      return `<article class="card" data-id="${esc(p.id)}" tabindex="0">
+        <div class="thumb">${img}</div>
+        <div class="card-body">
+          <div class="card-meta">${esc(meta)}</div>
+          <div class="card-title">${esc(p.name)}</div>
+          <p class="card-desc">${esc(p.shortDesc || '')}</p>
+          <div class="card-tech">${esc(p.tagline || '')}</div>
+        </div>
+      </article>`;
     }).join('');
-    $('projects-empty').style.display = list.length ? 'none' : 'block';
   }
 
   /* MODAL */
-  const modal = $('project-modal');
-  function ytId(url) { const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|.*\/|shorts\/))([a-zA-Z0-9_-]{11})/); return m ? m[1] : null; }
+  const modal = $('modal');
+  const ytId = (url) => { const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|.*\/|shorts\/))([a-zA-Z0-9_-]{11})/); return m ? m[1] : null; };
   function setMedia(item) {
-    const m = $('m-media'); m.innerHTML = '';
+    const m = $('m-media');
     if (item.type === 'image') m.innerHTML = `<img src="${esc(item.src)}" alt="">`;
-    else if (item.type === 'youtube') { const id = ytId(item.src); if (id) m.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}" allowfullscreen loading="lazy"></iframe>`; }
+    else if (item.type === 'youtube') { const id = ytId(item.src); m.innerHTML = id ? `<iframe src="https://www.youtube.com/embed/${id}" allowfullscreen loading="lazy" title="Video"></iframe>` : ''; }
+    else m.innerHTML = '';
   }
   function openModal(p, fromHash) {
     if (p.id && !fromHash) history.pushState(null, '', '#' + p.id);
     document.body.classList.add('no-scroll'); modal.classList.add('open');
     $('m-title').textContent = p.name;
+    $('m-sub').textContent = [p.date, p.role].filter(Boolean).join(' · ');
     $('m-desc').textContent = p.longDesc || p.shortDesc || '';
-    $('m-links').innerHTML = (p.links || []).map(l => `<a class="modal-link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">🔗 ${esc(l.label)}</a>`).join('');
-    const gal = (p.gallery || []).slice();            // kopya: orijinal veri bozulmaz
+    $('m-tech').textContent = p.tagline || '';
+    $('m-links').innerHTML = (p.links || []).map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('');
+    const gal = (p.gallery || []).slice();
     if (p.coverImage && (!gal.length || gal[0].src !== p.coverImage)) gal.unshift({ type: 'image', src: p.coverImage });
-    const hasText = !!(p.longDesc || p.shortDesc || (p.links || []).length);
-    $('modal-text-col').style.display = hasText ? 'flex' : 'none';
-    $('modal-gallery-col').style.display = gal.length ? 'flex' : 'none';
-    $('modal-gallery-col').style.flex = hasText ? '1.5' : '1';
-    const th = $('m-thumbs'); th.innerHTML = ''; $('m-media').innerHTML = '';
-    gal.forEach((item, i) => {
-      const d = document.createElement('div'); d.className = 'modal-thumb' + (i === 0 ? ' active' : '');
-      const src = item.type === 'youtube' ? (ytId(item.src) ? `https://img.youtube.com/vi/${ytId(item.src)}/0.jpg` : '') : item.src;
-      d.innerHTML = `<img src="${esc(src)}" alt="">`;
-      d.onclick = () => { th.querySelectorAll('.modal-thumb').forEach(t => t.classList.remove('active')); d.classList.add('active'); setMedia(item); };
-      th.appendChild(d);
+    $('m-gallery').style.display = gal.length ? 'flex' : 'none';
+    const th = $('m-thumbs'); th.innerHTML = '';
+    if (gal.length > 1) gal.forEach((item, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'm-thumb' + (i === 0 ? ' active' : '');
+      const id = item.type === 'youtube' ? ytId(item.src) : null;
+      const src = item.type === 'youtube' ? (id ? `https://img.youtube.com/vi/${id}/0.jpg` : '') : item.src;
+      b.innerHTML = `<img src="${esc(src)}" alt="">`;
+      b.onclick = () => { th.querySelectorAll('.m-thumb').forEach(t => t.classList.remove('active')); b.classList.add('active'); setMedia(item); };
+      th.appendChild(b);
     });
-    if (gal.length) setMedia(gal[0]);
+    if (gal.length) setMedia(gal[0]); else $('m-media').innerHTML = '';
+    $('m-close').focus();
   }
   function closeModal() {
     modal.classList.remove('open'); document.body.classList.remove('no-scroll'); $('m-media').innerHTML = '';
     if (location.hash) history.pushState('', document.title, location.pathname + location.search);
   }
 
-  function init() {
-    runLoader();
-    setTheme(document.documentElement.getAttribute('data-theme') || 'light');
-    renderProfile(); renderFilters(); renderProjects(); 
-
-    $('theme-btn').onclick = () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    $('filters').addEventListener('click', e => { const b = e.target.closest('.filter-btn'); if (!b) return; typeFilter = b.dataset.f; renderFilters(); renderProjects(); });
-    $('search').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); renderProjects(); });
-    const open = (el) => { const c = el.closest('.project-card'); if (!c) return; const p = projects.find(x => x.id === c.dataset.id); if (p) openModal(p); };
-    $('projects-grid').addEventListener('click', e => open(e.target));
-    $('projects-grid').addEventListener('keydown', e => { if (e.key === 'Enter') open(e.target); });
-    $('m-close').onclick = closeModal;
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
-
-    const hash = location.hash.slice(1);
-    if (hash) { const f = projects.find(x => x.id === hash); if (f) openModal(f, true); }
-  }
-  window.addEventListener('load', init);
+  renderProfile(); renderFilters(); renderProjects();
+  $('filters').addEventListener('click', e => { const b = e.target.closest('.filter-btn'); if (!b) return; filter = b.dataset.f; renderFilters(); renderProjects(); });
+  const open = (el) => { const c = el.closest('.card'); if (!c) return; const p = projects.find(x => x.id === c.dataset.id); if (p) openModal(p); };
+  $('grid').addEventListener('click', e => open(e.target));
+  $('grid').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e.target); } });
+  $('m-close').onclick = closeModal;
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+  window.addEventListener('popstate', () => { if (!location.hash && modal.classList.contains('open')) { modal.classList.remove('open'); document.body.classList.remove('no-scroll'); $('m-media').innerHTML = ''; } });
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash) { const f = projects.find(x => x.id === hash); if (f) openModal(f, true); }
 })();
 </script>
 </body>

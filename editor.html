@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🎛️ Workshop Editor v8</title>
+  <title>Site Editor</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#14110f; --panel:#201b18; --border:#3a332c; --text:#f1ebe3; --accent:#ff8a4c; --danger:#ef4444; --ok:#10b981; --warn:#f59e0b; --purple:#8b5cf6; }
@@ -228,7 +228,7 @@
       const base = 'https://bahadirkus.github.io/';
       const img = !p.coverImage ? '' : (p.coverImage.startsWith('http') ? p.coverImage : base + p.coverImage);
       const e = s => String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${e(p.name)} | Bahadır's Workshop</title><meta property="og:title" content="${e(p.name)}"><meta property="og:description" content="${e(p.shortDesc)}"><meta property="og:image" content="${e(img)}"><meta property="og:url" content="${base}${e(p.id)}.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0; url=${base}#${e(p.id)}"></head><body>Redirecting...</body></html>`;
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${e(p.name)} | Bahadır Kuş</title><meta property="og:title" content="${e(p.name)}"><meta property="og:description" content="${e(p.shortDesc)}"><meta property="og:image" content="${e(img)}"><meta property="og:url" content="${base}${e(p.id)}.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0; url=${base}#${e(p.id)}"></head><body>Redirecting...</body></html>`;
       const b = new Blob([html], { type:'text/html' });
       const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = (p.id || 'proje') + '.html';
       document.body.appendChild(l); l.click(); document.body.removeChild(l);

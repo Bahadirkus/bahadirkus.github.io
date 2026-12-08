@@ -1,6 +1,6 @@
-# 🛠️ Bahadır's Workshop
+# Bahadır Kuş · Side Projects
 
-A personal hobby page showing completed software, game and hardware projects. No backend or database; all content comes from one data file (`assets/js/projects.js`).
+A personal page showing software, simulation and hardware projects built outside work. No backend or database; all content comes from one data file (`assets/js/projects.js`).
 
 ## Structure
 
@@ -25,5 +25,5 @@ A personal hobby page showing completed software, game and hardware projects. No
 
 ## Features
 
-- Project grid with search and type filter
-- Light / dark mode
+- Project grid with type filter and detail view
+- Follows the system light / dark setting

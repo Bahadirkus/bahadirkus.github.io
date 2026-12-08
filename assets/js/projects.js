@@ -4,18 +4,19 @@
 window.data = {
   "profile": {
     "name": "Bahadır Kuş",
-    "role": "Hobby projects",
-    "tagline": "",
+    "role": "Production & Engineering Director, Gombo Group",
+    "tagline": "Side projects in software, simulation and hardware",
     "image": "assets/images/profile/bahadir-profile.jpg",
-    "bio": "My main work is import-export. This page is not commercial; it collects the software, game and hardware projects I build in my spare time.",
+    "bio": "By day I lead production and engineering at Gombo Group, designing and building the drying and food-processing machinery behind our operations in Uganda and Indonesia.\n\nThis page collects the projects I build in my spare time: simulations, games, electronics and mechanical design. It is personal and not commercial.",
     "email": "mrbahadirkus@gmail.com",
-    "location": "Ankara, Turkey",
+    "location": "Ankara, Türkiye",
     "social": {
       "github": "https://github.com/Bahadirkus",
       "linkedin": "https://www.linkedin.com/in/bahadir-kus/",
       "instagram": "https://www.instagram.com/bahadirkush/",
       "youtube": "https://www.youtube.com/@bahadirkush",
-      "x": "https://x.com/mrbahadirkus"
+      "x": "https://x.com/mrbahadirkus",
+      "website": "https://gombogroup.com"
     },
     "hobbies": []
   },
@@ -498,11 +499,11 @@ window.data = {
     "filters": [
       {
         "id": "software",
-        "label": "Software & Games"
+        "label": "Software & Simulation"
       },
       {
         "id": "technical-design",
-        "label": "Technical Design"
+        "label": "Hardware & Design"
       }
     ]
   }
