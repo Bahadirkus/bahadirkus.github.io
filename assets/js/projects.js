@@ -506,5 +506,17 @@ window.data = {
         "label": "Hardware & Design"
       }
     ]
-  }
+  },
+  "publications": [
+    {
+      "title": "Virtual reality headset versus traditional training in orthopedic surgery: A comparative study on real surgical performance in total knee arthroplasty",
+      "authors": "Unal YC, Adanas C, Kaya S, Ozkan S, Ismailov U",
+      "journal": "Medicine (Baltimore)",
+      "year": "2024",
+      "ref": "103(47):e40615",
+      "doi": "10.1097/MD.0000000000040615",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11596432/",
+      "note": "Peer-reviewed clinical study in which surgeon candidates trained with the Total Knee Arthroplasty VR simulation I developed (Prosthetic Worlds)."
+    }
+  ]
 };

@@ -68,6 +68,17 @@
     .card-desc { font-size:13.5px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .card-tech { font-size:12px; color:var(--faint); margin-top:auto; padding-top:8px; }
 
+    #research { margin-top:0; }
+    .pub { border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+    .pub-title { font-size:15px; font-weight:600; line-height:1.4; }
+    .pub-title a { color:var(--text); text-decoration:none; }
+    .pub-title a:hover { text-decoration:underline; }
+    .pub-cite { font-size:13px; color:var(--muted); margin-top:4px; }
+    .pub-note { font-size:13.5px; color:var(--text); margin-top:8px; }
+    .pub-links { font-size:13px; margin-top:8px; display:flex; gap:16px; flex-wrap:wrap; }
+    .pub-links a { color:var(--link); text-decoration:none; }
+    .pub-links a:hover { text-decoration:underline; }
+
     footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--border); font-size:13px; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 
     /* MODAL */
@@ -120,11 +131,17 @@
   </header>
 
   <main>
+    <section id="research" hidden>
+      <div class="section-head"><h2>Research</h2></div>
+      <div id="pubs"></div>
+    </section>
+
     <div class="section-head">
       <h2>Side projects <small id="count"></small></h2>
       <div class="filters" id="filters" role="tablist"></div>
     </div>
     <div class="grid" id="grid"></div>
+
   </main>
 
   <footer>
@@ -153,7 +170,7 @@
   </div>
 </div>
 
-<script src="assets/js/projects.js?v=2"></script>
+<script src="assets/js/projects.js?v=3"></script>
 <script>
 (function () {
   const data = window.data || { profile: {}, projects: [] };
@@ -212,6 +229,23 @@
     }).join('');
   }
 
+  function renderPubs() {
+    const pubs = data.publications || [];
+    if (!pubs.length) return;
+    $('research').hidden = false;
+    $('pubs').innerHTML = pubs.map(p => {
+      const cite = [p.authors, [p.journal, p.year].filter(Boolean).join(' '), p.ref].filter(Boolean).join('. ');
+      const links = [p.url && `<a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Read the article ↗</a>`,
+                     p.doi && `<a href="${esc(safeUrl('https://doi.org/' + p.doi))}" target="_blank" rel="noopener">DOI: ${esc(p.doi)}</a>`].filter(Boolean).join('');
+      return `<div class="pub">
+        <div class="pub-title">${p.url ? `<a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</div>
+        <div class="pub-cite">${esc(cite)}</div>
+        ${p.note ? `<div class="pub-note">${esc(p.note)}</div>` : ''}
+        <div class="pub-links">${links}</div>
+      </div>`;
+    }).join('');
+  }
+
   /* MODAL */
   const modal = $('modal');
   const ytId = (url) => { const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|.*\/|shorts\/))([a-zA-Z0-9_-]{11})/); return m ? m[1] : null; };
@@ -249,7 +283,7 @@
     if (location.hash) history.pushState('', document.title, location.pathname + location.search);
   }
 
-  renderProfile(); renderFilters(); renderProjects();
+  renderProfile(); renderFilters(); renderProjects(); renderPubs();
   $('filters').addEventListener('click', e => { const b = e.target.closest('.filter-btn'); if (!b) return; filter = b.dataset.f; renderFilters(); renderProjects(); });
   const open = (el) => { const c = el.closest('.card'); if (!c) return; const p = projects.find(x => x.id === c.dataset.id); if (p) openModal(p); };
   $('grid').addEventListener('click', e => open(e.target));
