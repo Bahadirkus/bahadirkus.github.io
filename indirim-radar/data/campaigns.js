@@ -568,7 +568,9 @@ window.CAMPAIGNS = [
    Kural: Sadece kaynakta birlikte geçerli olduğu AÇIKÇA yazan kampanyalar birleştirilir
    ("ek indirim", "tüm indirimlere ek", "indirimli/promosyonlu ürünlerde ek", tek kampanyada "%X + Y TL").
    steps[].b + steps[].t → CAMPAIGNS içindeki marka + başlık (birebir). Biri biterse taktik otomatik gizlenir.
-   calc: base etiket fiyatı → pct sırayla uygulanır → tl.off, sepet tl.min ve üzerindeyse düşülür. */
+   calc: base etiket fiyatı → pct sırayla uygulanır → tl.off, sepet tl.min ve üzerindeyse düşülür;
+         back: fiyattan düşmeyen geri kazanım (Paracık vb.), ayrı satırda gösterilir.
+   perk: varsa taktik sadece o kartı/üyeliği seçen kullanıcıya gösterilir (Sana özel seçimleri). */
 window.TACTICS = [
   { id:"altinyildiz-festival", brand:"altinyildiz", gen:["erkek"],
     title:"Festival indirimi + yeni yıl sepet fırsatı", short:"%60'a varan, üstüne sepette ek %50'ye varan",
@@ -587,7 +589,7 @@ window.TACTICS = [
     title:"Yılın olayı indirimi + BOYNERDEN200", short:"%75'e varan, üstüne kodla ek 200 TL",
     steps:[ { b:"boyner", t:"Yılın olayı indirimi: sepette %75'e varan indirim", do:"İndirimdeki ürünleri seç; ürün sayfasında satıcının “Boyner” olduğunu kontrol et." },
             { b:"boyner", t:"Boyner satıcılı ürünlerde tüm indirimlere ek 200 TL indirim", do:"Sepette BOYNERDEN200 kodunu gir." } ],
-    calc:{ base:2000, pct:[75], tl:{ off:200, min:0 } },
+    calc:{ base:4000, pct:[75], tl:{ off:200, min:0 } },
     why:"BOYNERDEN200 kaynakta “tüm indirimlere ek” olarak geçiyor.",
     warn:"Ek 200 TL yalnızca satıcısı Boyner olan ürünlerde geçerli; pazaryeri satıcılarının ürünleri hariç." },
   { id:"mango-extra10", brand:"mango", gen:["kadin"],
@@ -608,5 +610,18 @@ window.TACTICS = [
     steps:[ { b:"pierre", t:"Seçili ürünlerde net %50 + 7.500 TL ve üzerine 1.000 TL indirim", do:"Net %50 indirimli ürünlerle sepeti 7.500 TL'nin üzerine çıkar; 1.000 TL sepette düşer." } ],
     calc:{ base:15000, pct:[50], tl:{ off:1000, min:7500 } },
     why:"Tek kampanya: net %50 ve 7.500 TL üstüne 1.000 TL birlikte sunuluyor.",
-    warn:"1.000 TL için indirimli sepet 7.500 TL ve üzeri olmalı." }
+    warn:"1.000 TL için indirimli sepet 7.500 TL ve üzeri olmalı." },
+  { id:"defacto-turkcell", brand:"defacto", gen:["kadin","erkek","cocuk"], perk:["turkcell"],
+    title:"İndirimli ürünler + Turkcell'e özel ek 500 TL", short:"Sitedeki indirimli fiyatın üstüne Turkcell'le ek 500 TL",
+    steps:[ { b:"defacto", t:"Turkcell'lilere özel tüm indirimlere ek 500 TL indirim", do:"Turkcell uygulamasındaki Marka Kampanyaları'ndan DeFacto avantajını al, defacto.com.tr'de indirimli ürünlerle sepet yap ve ödemede uygula." } ],
+    calc:{ base:2000, pct:[], tl:{ off:500, min:0 }, baseLabel:"İndirimli sepet tutarı (örnek)" },
+    why:"Turkcell'in sayfasında bu avantaj “tüm indirimlere ek” olarak geçiyor; sitedeki indirimli fiyatların üzerine uygulanıyor.",
+    warn:"Alt limit ve son kullanma tarihi Turkcell uygulamasında yazar; Turkcell sayfasında bitiş tarihi açıklanmamış. Başka bir kupon koduyla birlikte kullanılamayabilir." },
+  { id:"mavi-hopi", brand:"mavi", gen:["kadin","erkek","cocuk"], perk:["hopi"],
+    title:"E-bülten %10 + Hopi'den %2,5 Paracık", short:"Bültene kaydol %10, Hopi'den ayrıca %2,5 Paracık geri",
+    steps:[ { b:"mavi", t:"E-bülten kaydına sonraki siparişte %10 indirim", do:"mavi.com'da e-bültene kaydol; %10 indirim sonraki siparişinde geçerli." },
+            { b:"mavi", t:"Hopi Tıkla Kazan ile tüm indirimlere ek %2,5 Paracık", do:"Siparişi Hopi uygulamasındaki “Tıkla Kazan” ile mavi.com'a girerek ver." } ],
+    calc:{ base:1000, pct:[10], back:{ pct:2.5, label:"Hopi Paracık (geri kazanım)" } },
+    why:"Hopi Paracık kaynakta “tüm indirimlere ek” olarak geçiyor.",
+    warn:"Tutarın tamamını indirim kodu ya da hediye çekiyle ödersen Paracık verilmez." }
 ];
