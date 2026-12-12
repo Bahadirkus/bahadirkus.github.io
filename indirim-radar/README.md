@@ -6,8 +6,9 @@ Canlı: https://bahadirkus.github.io/indirim-radar/
 ## Ekranlar
 - **Karşılama** (2 adım, ikisinde de "Geç"): kimin için + kart/operatör/üyelik seçimi
 - **Keşfet**: takip ettiğin ürünler, kategori kutuları, yeni eklenenler, bitmek üzere olanlar, sezon indirimleri, en yüksek indirimler
-- **Kategoriler**: 6 grup, 23 ürün (Giyim · Ayakkabı & çanta · İç giyim & ev · Spor · Takı & aksesuar · Güzellik)
-- **Mağazalar** (54), **Sana özel** (Bonus, World, Axess, Maximum, QNB, Masterpass, Turkcell, Türk Telekom, Vodafone, Hopi, Zubizu, öğrenci, öğretmen)
+- **Kategoriler**: "Ürünler | Mağazalar" seçici. Ürünler: 6 grup, 21 kategori; kutudaki sayı = doğrudan + tüm ürünlerinde indirim yapan mağazalar. Mağazalar (58): türe göre süzme (Giyim, Ayakkabı, Spor, İç giyim, Tesettür, Takı, Kozmetik, Çok markalı)
+- **Kuponlar**: kodlu kuponlar (Kopyala / Kopyala ve mağazaya git) + yeni üyeye ve uygulamaya özel indirimler
+- **Sana özel** (Bonus, World, Axess, Maximum, QNB, Masterpass, Turkcell, Türk Telekom, Vodafone, Hopi, Zubizu, öğrenci, öğretmen)
 - **Favoriler**: Kampanyalar · Mağazalar · Ürünler (takip)
 - **İndirim takvimi**: 30 gün; başlayan indirimler, favori mağazaların bitişleri, günlük bitiş özetleri
 - **Kampanya detayı**: geri sayım, kupon kopyalama, telefon takvimine hatırlatma, paylaş, mağazaya git

@@ -28,7 +28,8 @@
     altinbas:"AB", atasay:"AT", pandora:"PA", gratis:"GR", flormar:"FM", yargici:"YG" };
   const HOME_TILES = ["mont","ayakkabi","bot","triko","pantolon","taki","kozmetik"];
   const POPULAR = ["Mont","Bot","Kazak","Jean","Ayakkabı","Takı","Parfüm","Koton","%50"];
-  const NON_APPAREL = ["tesettur","parfum","taki","saat","kozmetik"];
+  const NON_APPAREL = ["tesettur","taki","kozmetik"];
+  const KIND_LABEL = { giyim:"Giyim", ayakkabi:"Ayakkabı", spor:"Spor", icgiyim:"İç giyim", tesettur:"Tesettür", taki:"Takı", kozmetik:"Kozmetik", coklu:"Çok markalı" };
   const KIND_PRODS = {
     coklu: null,
     giyim: PRODUCTS.map(p => p.k).filter(k => !NON_APPAREL.includes(k)),
@@ -36,17 +37,17 @@
     icgiyim: ["icgiyim","corap","pijama","spor"],
     tesettur: ["tesettur","elbise","bluz","pantolon","mont","triko"],
     spor: ["spor","ayakkabi","mont","tisort","sweat","pantolon","corap","canta"],
-    taki: ["taki","saat"],
-    kozmetik: ["kozmetik","parfum"]
+    taki: ["taki"],
+    kozmetik: ["kozmetik"]
   };
   const SYN = {
     mont:"mont kaban parka dış giyim kışlık", triko:"triko kazak hırka kaşmir yün yelek", ayakkabi:"ayakkabı sneaker spor ayakkabı topuklu",
     bot:"bot çizme", icgiyim:"iç giyim sütyen külot boxer", tisort:"tişört t-shirt tshirt polo atlet", sweat:"sweatshirt sweat hoodie",
     pijama:"pijama ev giyim", spor:"spor eşofman koşu fitness outdoor", gomlek:"gömlek", canta:"çanta valiz", ceket:"ceket blazer deri ceket",
     takim:"takım elbise smokin damatlık", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap",
-    aksesuar:"aksesuar kemer gözlük kravat", parfum:"parfüm koku", tesettur:"tesettür modest",
-    taki:"takı mücevher pırlanta altın gümüş kolye küpe yüzük bileklik bilezik", saat:"saat kol saati",
-    kozmetik:"kozmetik makyaj ruj fondöten maskara cilt bakım krem deodorant duş jeli"
+    aksesuar:"aksesuar kemer gözlük kravat şal eşarp", tesettur:"tesettür modest şal eşarp ferace tunik",
+    taki:"takı mücevher pırlanta altın gümüş kolye küpe yüzük bileklik bilezik saat kol saati",
+    kozmetik:"kozmetik makyaj ruj fondöten maskara cilt bakım krem deodorant duş jeli parfüm koku saç bakım"
   };
 
   /* ================= Kalıcı tercihler (sadece bu cihazda) ================= */
@@ -143,7 +144,8 @@
   const outUrl = c => (c && (c.aff || (c.b && c.b.aff) || (c.b && c.b.url))) || "#";
   const brandUrl = k => BRANDS[k].aff || BRANDS[k].url;
   const relOut = aff => aff ? "noopener sponsored" : "noopener";
-  const watchedLive = k => brandsOf(specificFor(k)).length;
+  const watchedLive = k => brandsOf(specificFor(k)).length;                     // doğrudan o üründe indirim yapan mağaza
+  const catBrands = k => brandsOf(specificFor(k).concat(generalFor(k))).length;  // + tüm ürünlerinde indirim yapanlar
   const newIn = list => list.filter(isNew).length;
 
   /* ================= Ölçüm (Google Analytics yalnızca izinle) ================= */
@@ -256,16 +258,16 @@
     }).join("") + "</div></div>").join("");
   }
   const perkCount = () => ITEMS.filter(c => isLive(c) && genOK(c) && c.perk && c.perk.some(p => userPerks.has(p))).length;
-  function tile(p, label) {
-    const n = watchedLive(p.k);
+  function tile(p) {
+    const n = catBrands(p.k);
     return '<a class="tile' + (watch.has(p.k) ? " watched" : "") + '" href="#/urun/' + p.k + '"><span class="ic">' + p.icon + '</span><span class="nm">' + esc(p.name) + "</span>" +
-      '<span class="ct">' + (n ? "<b>" + n + "</b> " + (label || "mağaza") : "mağaza geneli") + "</span>" + (watch.has(p.k) ? '<i class="w-dot" aria-label="Takipte"></i>' : "") + "</a>";
+      '<span class="ct">' + (n ? "<b>" + n + "</b> mağaza" : "şu an yok") + "</span>" + (watch.has(p.k) ? '<i class="w-dot" aria-label="Takipte"></i>' : "") + "</a>";
   }
   function watchRow(k) {
     const p = PMAP[k]; if (!p) return "";
-    const spec = specificFor(k), n = brandsOf(spec).length, nn = newIn(spec);
+    const spec = specificFor(k), n = catBrands(k), d = brandsOf(spec).length, nn = newIn(spec.concat(generalFor(k)));
     return '<div class="store"><a href="#/urun/' + k + '" style="display:contents"><span class="logo" style="background:#f2f2ee;font-size:24px">' + p.icon + '</span><span class="s-main"><span class="s-nm">' + esc(p.name) +
-      (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + (n ? "<b>" + n + "</b> mağazada doğrudan indirim" : "Şu an doğrudan indirim yok · mağaza geneli kampanyalara bak") + "</span></span></a>" +
+      (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + (n ? "<b>" + n + "</b> mağazada indirim" + (d ? " · " + d + " doğrudan" : "") : "Şu an kampanya yok") + "</span></span></a>" +
       '<button class="star-btn bell on" data-watch="' + k + '" aria-pressed="true" aria-label="' + esc(p.name) + ' takibini bırak">' + I.bell + "</button></div>";
   }
   function footerLinks() {
@@ -313,6 +315,7 @@
       '<a class="tile more" href="#/kategoriler"><span class="ic">▦</span><span class="nm">Tümü</span><span class="ct">' + PRODUCTS.length + " kategori</span></a>";
     const quick = '<div class="chips quick">' +
       '<a class="chip" href="#/takvim">📅 İndirim takvimi</a>' +
+      '<a class="chip" href="#/kuponlar">🏷️ Kupon kodları <span class="n">' + ITEMS.filter(c => c.code && isLive(c) && genOK(c)).length + "</span></a>" +
       (todayN ? '<a class="chip" href="#/kampanyalar?t=today">⏰ Bugün bitenler <span class="n">' + todayN + "</span></a>" : "") +
       (fresh.length ? '<a class="chip" href="#/kampanyalar?t=new">✨ Yeni <span class="n">' + fresh.length + "</span></a>" : "") + "</div>";
     const seasonRow = c => {
@@ -320,6 +323,18 @@
       return '<a class="cal" href="#/kampanya/' + c.key + '"><span class="date' + (st ? "" : " live") + '"><b>' + d.getDate() + "</b><span>" + MON_S[d.getMonth()] + '</span></span><span class="c-main"><span class="c-nm">' + esc(c.b.name) +
         '</span><br><span class="c-sub">' + esc(c.badge) + " · " + (st ? (c.st.startIn === 1 ? "yarın başlıyor" : c.st.startIn + " gün sonra") : "indirim başladı") + "</span></span>" + I.chev + "</a>";
     };
+
+    function seasonGroups(l) {   // aynı gün başlayan sezon indirimlerini tek satırda topla
+      const m = new Map();
+      l.forEach(c => { const d = c.st.kind === "soon" ? c.st.startDate : c.st.started, k = c.st.kind + isoDay(d); if (!m.has(k)) m.set(k, []); m.get(k).push(c); });
+      return [...m.values()];
+    }
+    function seasonGroupRow(g) {
+      const c = g[0], st = c.st.kind === "soon", d = st ? c.st.startDate : c.st.started;
+      const names = g.map(x => x.b.name);
+      return '<a class="cal" href="#/takvim"><span class="date' + (st ? "" : " live") + '"><b>' + d.getDate() + "</b><span>" + MON_S[d.getMonth()] + '</span></span><span class="c-main"><span class="c-nm">' + esc(names.slice(0, 3).join(", ")) + (names.length > 3 ? " +" + (names.length - 3) : "") +
+        '</span><br><span class="c-sub">' + g.length + " mağaza · " + (st ? (c.st.startIn === 1 ? "yarın başlıyor" : c.st.startIn + " gün sonra") : "indirim başladı") + "</span></span>" + I.chev + "</a>";
+    }
 
     return { tab: "kesfet", html: appbarRoot("") +
       '<div class="hello"><h2>Ne almak <span>istiyorsun?</span></h2><p>' + live.length + " aktif kampanya · " + brandsOf(live).length + " mağaza" +
@@ -333,7 +348,7 @@
         '<a class="banner" href="#/sana-ozel?goster=ogrenci"><span class="b-ic">🎓</span><span class="b-tx"><b>Öğrenci ve öğretmen indirimleri</b><span>edu.tr e-postan ya da öğretmen kartınla</span></span>' + I.chev + "</a></section>" +
       (fresh.length ? '<section class="section">' + secHead("Yeni eklenenler", "Son ziyaretinden beri listeye girenler", "#/kampanyalar?t=new", "Tümü") + '<div class="rail">' + fresh.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
       (ending.length ? '<section class="section">' + secHead("Kaçırma, bitiyor", ending.length + " kampanya bugün ya da yarın bitiyor", "#/kampanyalar?t=week", "Bu hafta") + '<div class="rail">' + ending.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
-      (season.length ? '<section class="section">' + secHead("Sezon indirimleri", "Duyurulan başlangıç tarihleri", "#/takvim", "Takvim") + '<div class="list">' + season.map(seasonRow).join("") + "</div></section>" : "") +
+      (season.length ? '<section class="section">' + secHead("Sezon indirimleri", "Duyurulan başlangıç tarihleri", "#/takvim", "Takvim") + '<div class="list">' + seasonGroups(season).map(g => g.length === 1 ? seasonRow(g[0]) : seasonGroupRow(g)).join("") + "</div></section>" : "") +
       '<section class="section">' + secHead("En yüksek indirimler", "Her mağazanın en yüksek oranlı kampanyası", "#/kampanyalar?s=pct", "Tümü") + list(top) + "</section>" +
       '<section class="section">' + secHead("Mağazalar", "", "#/magazalar", "Tümü") + '<div class="strip">' + stores.map(k =>
         '<a class="schip" href="#/marka/' + k + '"><span class="logo" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + "<i>" + liveFor(k).length + '</i></span><span class="nm">' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" +
@@ -345,10 +360,10 @@
   function scrCategories() {
     const groups = PGROUPS.map(g => {
       const ps = PRODUCTS.filter(p => p.g === g.k);
-      return ps.length ? '<div class="group-title">' + esc(g.name) + '</div><div class="tiles big">' + ps.map(p => tile(p, "mağazada")).join("") + "</div>" : "";
+      return ps.length ? '<div class="group-title">' + esc(g.name) + '</div><div class="tiles big">' + ps.map(p => tile(p)).join("") + "</div>" : "";
     }).join("");
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") +
-      '<p class="count" style="padding-top:14px">Ürünü seç, o üründe indirim yapan mağazaları gör. 🔔 ile takip ettiklerin Keşfet\'te en üstte çıkar.</p>' + groups };
+      browseSeg("urun") + '<p class="count">Ürünü seç, o üründe indirim yapan mağazaları gör. 🔔 ile takip ettiklerin Keşfet\'te en üstte çıkar.</p>' + groups };
   }
 
   // --- Kategori detayı ---
@@ -386,15 +401,25 @@
       (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + sub + "</span></span></a>" +
       '<button class="star-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(BRANDS[k].name) + ' favori">' + I.star + "</button></div>";
   }
-  function scrStores() {
-    const keys = Object.keys(BRANDS).filter(k => ALL.some(c => c.brand === k)).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+  function browseSeg(on) {
+    return '<div class="seg" role="tablist" aria-label="Göz at"><a class="seg-b' + (on === "urun" ? " on" : "") + '" role="tab" aria-selected="' + (on === "urun") + '" href="#/kategoriler">Ürünler</a>' +
+      '<a class="seg-b' + (on === "magaza" ? " on" : "") + '" role="tab" aria-selected="' + (on === "magaza") + '" href="#/magazalar">Mağazalar</a></div>';
+  }
+  function scrStores(params) {
+    const allKeys = Object.keys(BRANDS).filter(k => ALL.some(c => c.brand === k)).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+    const kinds = Object.keys(KIND_LABEL).filter(t => allKeys.some(k => BRANDS[k].kind === t));
+    const t = kinds.includes(params.t) ? params.t : "all";
+    const keys = t === "all" ? allKeys : allKeys.filter(k => BRANDS[k].kind === t);
     const fav = keys.filter(k => favs.has(k));
-    return { tab: "magazalar", html:
-      '<header class="appbar"><div class="appbar-in"><h1>Mağazalar</h1><a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a></div>" +
-      '<div class="appbar-sub"><label class="search-field">' + I.search + '<span class="sr">Mağaza ara</span><input type="search" id="store-filter" placeholder="' + keys.length + ' mağaza içinde ara" autocomplete="off" enterkeyhint="search"></label></div></header>' +
+    return { tab: "kategoriler", html:
+      '<header class="appbar"><div class="appbar-in"><h1>Kategoriler</h1><a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a></div>" +
+      '<div class="appbar-sub"><label class="search-field">' + I.search + '<span class="sr">Mağaza ara</span><input type="search" id="store-filter" placeholder="' + allKeys.length + ' mağaza içinde ara" autocomplete="off" enterkeyhint="search"></label></div></header>' +
+      browseSeg("magaza") +
+      '<div class="chips" style="padding-top:2px">' + [["all", "Hepsi", allKeys.length]].concat(kinds.map(k => [k, KIND_LABEL[k], allKeys.filter(x => BRANDS[x].kind === k).length])).map(([k, l, n]) =>
+        '<a class="chip' + (t === k ? " on" : "") + '" href="#/magazalar' + (k === "all" ? "" : "?t=" + k) + '">' + l + ' <span class="n">' + n + "</span></a>").join("") + "</div>" +
       '<div id="store-list">' +
       (fav.length ? '<div class="group-title">★ Favorilerim</div><div class="list">' + fav.map(storeRow).join("") + "</div>" : "") +
-      '<div class="group-title">Tüm mağazalar · A–Z</div><div class="list">' + keys.map(storeRow).join("") + "</div>" +
+      '<div class="group-title">' + (t === "all" ? "Tüm mağazalar" : KIND_LABEL[t]) + " · A–Z</div><div class=\"list\">" + keys.map(storeRow).join("") + "</div>" +
       '</div><div id="store-empty" hidden>' + empty("🔍", "Mağaza bulunamadı", "Farklı bir yazım dene.") + "</div>" };
   }
 
@@ -411,7 +436,7 @@
     const live = all.filter(isLive), maxPct = live.reduce((m, c) => Math.max(m, c.pct || 0), 0);
     const hidden = ITEMS.filter(c => c.brand === k && genOK(c) && !perkOK(c)).length;
     const chipKeys = Object.keys(prods).sort((a, c) => prods[c] - prods[a]);
-    return { tab: "magazalar", html: appbarBack(b.name, "#/magazalar",
+    return { tab: "kategoriler", html: appbarBack(b.name, "#/magazalar",
         '<button class="icon-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="Favorilere ekle">' + I.star + "</button>") +
       '<div class="store-head"><span class="logo lg" style="background:' + b.color + '">' + esc(mono(k)) + '</span><div><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
         (live.length ? live.length + " aktif kampanya" + (maxPct ? " · en yüksek %" + maxPct : "") : "Şu an aktif kampanya yok") + "</div></div></div>" +
@@ -489,7 +514,7 @@
     }).sort(byEnd);
     let h = "";
     if (pMatch.length) h += '<section class="section" style="margin-top:14px">' + secHead("Kategoriler") + '<div class="list">' + pMatch.map(p =>
-      '<a class="store" href="#/urun/' + p.k + '"><span class="logo" style="background:#f2f2ee;font-size:24px">' + p.icon + '</span><span class="s-main"><span class="s-nm">' + esc(p.name) + '</span><br><span class="s-sub">' + watchedLive(p.k) + " mağazada doğrudan indirim</span></span>" + I.chev + "</a>").join("") + "</div></section>";
+      '<a class="store" href="#/urun/' + p.k + '"><span class="logo" style="background:#f2f2ee;font-size:24px">' + p.icon + '</span><span class="s-main"><span class="s-nm">' + esc(p.name) + '</span><br><span class="s-sub">' + catBrands(p.k) + " mağazada indirim</span></span>" + I.chev + "</a>").join("") + "</div></section>";
     if (bMatch.length) h += '<section class="section">' + secHead("Mağazalar") + '<div class="list">' + bMatch.map(storeRow).join("") + "</div></section>";
     h += '<section class="section">' + secHead("Kampanyalar", deals.length + " sonuç") + (deals.length ? list(deals.slice(0, 60)) : empty("🔍", "Kampanya bulunamadı", "Daha kısa ya da farklı bir kelime dene: “mont”, “bot”, “koton”…")) + "</section>";
     return h;
@@ -501,6 +526,28 @@
       '<label class="search-field" style="margin-right:8px">' + I.search + '<span class="sr">Ara</span><input type="search" id="q" value="' + esc(q) + '" placeholder="Mont, bot, takı, mağaza ara…" autocomplete="off" enterkeyhint="search"></label>' +
       '<button class="clear-btn" data-clear-q aria-label="Aramayı temizle"' + (q ? "" : " hidden") + ">×</button></div></header>" +
       '<div id="results">' + searchResults(q) + "</div>", after: () => { const el = document.getElementById("q"); if (el && !q) setTimeout(() => el.focus(), 60); } };
+  }
+
+  // --- Kuponlar ---
+  const WELCOME_RE = /ilk (alışveriş|sipariş)|yeni üye|uygulamada|uygulamaya özel|üyelikle/i;
+  function couponCard(c) {
+    const w = whenText(c), aff = c.aff || c.b.aff;
+    return '<div class="coupon"><a class="cp-top" href="#/kampanya/' + c.key + '"><span class="logo sm" style="background:' + c.b.color + '">' + esc(mono(c.brand)) + '</span><span class="cp-nm">' + esc(c.b.name) + "</span>" + tagFor(c) +
+      '<span class="cp-bd">' + esc(c.badge) + "</span></a>" +
+      '<p class="cp-tt">' + esc(c.title) + "</p>" +
+      '<div class="cp-code"><code>' + esc(c.code) + '</code><button class="copy-btn" data-copy="' + esc(c.code) + '">Kopyala</button></div>' +
+      '<a class="btn block accent" href="' + esc(outUrl(c)) + '" target="_blank" rel="' + relOut(aff) + '" data-copygo="' + esc(c.code) + '" data-out="' + c.brand + '" data-ck="' + c.key + '">Kopyala ve mağazaya git ' + I.ext + "</a>" +
+      '<span class="cp-when d-when ' + w.cls + '">' + w.t + " · " + CH[c.channel] + "</span></div>";
+  }
+  function scrCoupons() {
+    const codes = ITEMS.filter(c => c.code && isLive(c) && genOK(c)).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
+    const welcome = ITEMS.filter(c => !c.code && isLive(c) && vis(c) && (c.type === "kupon" || WELCOME_RE.test(c.title))).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
+    return { tab: "kuponlar", html: appbarRoot("Kuponlar") +
+      '<p class="count" style="padding-top:14px"><b>' + codes.length + "</b> kupon kodu · " + brandsOf(codes).length + " mağaza. Kodu kopyala, mağazanın sepetindeki “indirim kodu” alanına yapıştır.</p>" +
+      '<section class="section" style="margin-top:6px">' + secHead("Kod ile indirim", "Bitişi en yakın olan önce · favori mağazaların en üstte") +
+        (codes.length ? '<div class="coupons">' + codes.map(couponCard).join("") + "</div>" : empty("🏷️", "Şu an geçerli kod yok", "Yeni kod geldiğinde burada görünecek.")) + "</section>" +
+      (welcome.length ? '<section class="section">' + secHead("Yeni üyeye ve uygulamaya özel", "Kod gerekmez; üye olunca ya da uygulamada otomatik uygulanır") + list(welcome) + "</section>" : "") +
+      '<p class="note">Türkiye\'de mağazaların çoğu indirimi kod istemeden sepette otomatik uygular; bu yüzden kod sayısı sınırlıdır. Kodlar mağaza duyurularından ve kampanya derleyen sitelerden alınır; kullanım koşulu ve alt limit mağazaya göre değişir.</p>' };
   }
 
   // --- Tüm kampanyalar (ve "şu gün bitenler") ---
@@ -728,7 +775,7 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const { parts, params } = parse(location.hash);
@@ -739,7 +786,8 @@
       case "hosgeldin": r = scrWelcome(welcomeStep); break;
       case "kategoriler": r = scrCategories(); break;
       case "urun": r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; break;
-      case "magazalar": r = scrStores(); break;
+      case "magazalar": r = scrStores(params); break;
+      case "kuponlar": r = scrCoupons(); break;
       case "marka": r = scrBrand(parts[1], params); if (BRANDS[parts[1]]) title = BRANDS[parts[1]].name + " indirimleri ve kampanyaları"; break;
       case "sana-ozel": r = scrPerks(params); break;
       case "favoriler": r = scrFavs(params); break;
@@ -764,6 +812,7 @@
     document.getElementById("toast").classList.toggle("high", !!r.noTab);
     const cb = document.getElementById("consent"); if (cb) cb.classList.toggle("high", !!r.noTab);
     if (r.after) r.after();
+    app.querySelectorAll(".chips").forEach(row => { const on = row.querySelector(".chip.on"); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 16; });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
   }
 
@@ -791,7 +840,10 @@
     const t = e.target.closest(SEL);
     if (!t) return;
     const d = t.dataset;
-    if (d.out !== undefined) { track("outbound_click", { brand: d.out, campaign: d.ck || "" }); return; }   // bağlantı normal açılır
+    if (d.out !== undefined) {   // bağlantı normal açılır (yeni sekme); önce kodu panoya kopyala
+      if (d.copygo) { copyText(d.copygo, () => {}); toast(d.copygo + " kopyalandı · mağaza açılıyor"); track("copy_code", { code: d.copygo, brand: d.out }); }
+      track("outbound_click", { brand: d.out, campaign: d.ck || "" }); return;
+    }
     if (d.closeSheet !== undefined) { closeSheet(); return; }
     if (d.gcal) { track("reminder_add", { method: "google", campaign: d.gcal }); toast("Google Takvim açılıyor…"); setTimeout(() => closeSheet(), 300); return; }
     if (d.ics) { const c = BYKEY[d.ics], r = c && remindInfo(c); if (r) { downloadICS(c, r); track("reminder_add", { method: "ics", campaign: d.ics }); toast("Takvim dosyası hazırlandı"); } closeSheet(); return; }
