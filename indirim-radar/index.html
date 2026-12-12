@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>İndirim Radarı — Giyim indirimleri tek yerde</title>
-  <meta name="description" content="44 giyim ve ayakkabı mağazasının güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu ve ne zaman bittiğini gör.">
+  <title>Giyim, ayakkabı ve takı indirimleri tek yerde · İndirim Radarı</title>
+  <meta name="description" content="54 giyim, ayakkabı, spor, takı ve kozmetik mağazasının güncel kampanyaları. Ne almak istediğini seç; nerede indirimde olduğunu, ne zaman bittiğini ve kartına özel fırsatları gör.">
   <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="İndirim Radarı">
+  <meta property="og:title" content="İndirim Radarı · Giyimden takıya indirimler tek yerde">
+  <meta property="og:description" content="54 mağazanın güncel kampanyaları: ürüne göre ara, bitiş tarihini gör, kartına özel indirimleri bul.">
+  <meta property="og:image" content="https://bahadirkus.github.io/indirim-radar/assets/icon-512.png">
+  <meta name="twitter:card" content="summary">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,10 +21,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
   <div id="app" class="app"></div>
+  <noscript><p style="padding:24px;font-family:sans-serif">İndirim Radarı'nı kullanmak için tarayıcında JavaScript'i aç.</p></noscript>
 
   <nav class="tabbar" id="tabbar" aria-label="Ana menü">
     <a href="#/" data-tab="kesfet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg><span>Keşfet</span></a>
@@ -29,7 +37,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/campaigns.js?v=4"></script>
-  <script src="assets/app.js?v=4"></script>
+  <script src="data/campaigns.js?v=5"></script>
+  <script src="assets/app.js?v=5"></script>
 </body>
 </html>

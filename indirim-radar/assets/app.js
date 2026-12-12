@@ -1,13 +1,17 @@
 /* İndirim Radarı — mobil uygulama
-   Ekranlar: Karşılama (2 adım) · Keşfet · Kategoriler · Kategori · Mağazalar · Mağaza ·
-             Sana özel · Favoriler · Arama · Tüm kampanyalar · Kampanya detayı · Profil */
+   Ekranlar: Karşılama (2 adım) · Keşfet · Kategoriler · Kategori · Mağazalar · Mağaza · Sana özel ·
+             Favoriler · Arama · Tüm kampanyalar · Kampanya detayı · İndirim takvimi · Profil ·
+             Hakkımızda · Gizlilik · Kullanım koşulları
+   Geri getiren özellikler: ürün takibi, "son ziyaretten beri yeni", takvim + telefon takvimine hatırlatma */
 (function () {
   "use strict";
 
   /* ================= Veri ================= */
+  const SITE = Object.assign({ name: "İndirim Radarı", email: "", ga4: "" }, window.SITE || {});
   const BRANDS = window.BRANDS || {};
   const RAW = window.CAMPAIGNS || [];
   const PRODUCTS = window.PRODUCTS || [];
+  const PGROUPS = window.PRODUCT_GROUPS || [];
   const PMAP = Object.fromEntries(PRODUCTS.map(p => [p.k, p]));
   const PERK_GROUPS = window.PERK_GROUPS || [];
   const PERKS = Object.fromEntries(PERK_GROUPS.flatMap(g => g.items.map(i => [i.k, i])));
@@ -19,32 +23,44 @@
   const GENDER_LABEL = { all:"Herkes", kadin:"Kadın", erkek:"Erkek", cocuk:"Çocuk" };
   const CH = { online:"Online", magaza:"Mağazada", her_ikisi:"Online ve mağazada", uygulama:"Sadece uygulamada", belirsiz:"Belirtilmemiş" };
   const TYPE = { indirim:"İndirim", kupon:"Kupon kodu", kart:"Kart / üyelik avantajı", taksit:"Taksit (indirim değil)", sezon:"Sezon indirimi" };
-  const MONO = { lcw:"LCW", hm:"H&M", colins:"C's", vs:"VS", pullbear:"P&B", altinyildiz:"AY", pierre:"PC", ipekyol:"İY", massimo:"MD", damattween:"DT", ayakkabidunyasi:"AD", milla:"TM", ltb:"LTB", gap:"GAP", flo:"FLO", kip:"KİP", dsdamat:"DS" };
-  const HOME_TILES = ["mont","ayakkabi","bot","gomlek","triko","pantolon","elbise"];
-  const POPULAR = ["Mont","Bot","Gömlek","Kazak","Jean","Ayakkabı","LC Waikiki","Koton","%50"];
+  const MONO = { lcw:"LCW", hm:"H&M", colins:"C's", vs:"VS", pullbear:"P&B", altinyildiz:"AY", pierre:"PC", ipekyol:"İY", massimo:"MD", damattween:"DT",
+    ayakkabidunyasi:"AD", milla:"TM", ltb:"LTB", gap:"GAP", flo:"FLO", kip:"KİP", dsdamat:"DS", adidas:"adi", nike:"NK", puma:"PU", decathlon:"DEC",
+    altinbas:"AB", atasay:"AT", pandora:"PA", gratis:"GR", flormar:"FM", yargici:"YG" };
+  const HOME_TILES = ["mont","ayakkabi","bot","triko","pantolon","taki","kozmetik"];
+  const POPULAR = ["Mont","Bot","Kazak","Jean","Ayakkabı","Takı","Parfüm","Koton","%50"];
+  const NON_APPAREL = ["tesettur","parfum","taki","saat","kozmetik"];
   const KIND_PRODS = {
     coklu: null,
-    giyim: PRODUCTS.map(p => p.k).filter(k => k !== "tesettur" && k !== "parfum"),
+    giyim: PRODUCTS.map(p => p.k).filter(k => !NON_APPAREL.includes(k)),
     ayakkabi: ["ayakkabi","bot","canta","aksesuar"],
     icgiyim: ["icgiyim","corap","pijama","spor"],
-    tesettur: ["tesettur","elbise","bluz","pantolon","mont","triko"]
+    tesettur: ["tesettur","elbise","bluz","pantolon","mont","triko"],
+    spor: ["spor","ayakkabi","mont","tisort","sweat","pantolon","corap","canta"],
+    taki: ["taki","saat"],
+    kozmetik: ["kozmetik","parfum"]
   };
   const SYN = {
     mont:"mont kaban parka dış giyim kışlık", triko:"triko kazak hırka kaşmir yün yelek", ayakkabi:"ayakkabı sneaker spor ayakkabı topuklu",
     bot:"bot çizme", icgiyim:"iç giyim sütyen külot boxer", tisort:"tişört t-shirt tshirt polo atlet", sweat:"sweatshirt sweat hoodie",
-    pijama:"pijama ev giyim", spor:"spor eşofman", gomlek:"gömlek", canta:"çanta valiz", ceket:"ceket blazer deri ceket",
-    takim:"takım elbise smokin damatlık", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap", aksesuar:"aksesuar kemer gözlük kravat", parfum:"parfüm", tesettur:"tesettür modest"
+    pijama:"pijama ev giyim", spor:"spor eşofman koşu fitness outdoor", gomlek:"gömlek", canta:"çanta valiz", ceket:"ceket blazer deri ceket",
+    takim:"takım elbise smokin damatlık", elbise:"elbise etek abiye", bluz:"bluz", pantolon:"pantolon jean kot denim", corap:"çorap",
+    aksesuar:"aksesuar kemer gözlük kravat", parfum:"parfüm koku", tesettur:"tesettür modest",
+    taki:"takı mücevher pırlanta altın gümüş kolye küpe yüzük bileklik bilezik", saat:"saat kol saati",
+    kozmetik:"kozmetik makyaj ruj fondöten maskara cilt bakım krem deodorant duş jeli"
   };
 
   /* ================= Kalıcı tercihler (sadece bu cihazda) ================= */
+  const LS_KEYS = ["ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent","ir-watch","ir-seen","ir-hint","ir-consent"];
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let favs = new Set(load("ir-fav", []));          // favori mağazalar
   let saved = new Set(load("ir-saved", []));       // kaydedilen kampanyalar
+  let watch = new Set(load("ir-watch", []));       // takip edilen ürünler
   let gender = load("ir-gender", "all");
   let userPerks = new Set(load("ir-perks", []));
   let onboarded = load("ir-onb", false);
   let recent = load("ir-recent", []);
+  let seen = load("ir-seen", null);                // kampanya anahtarı → ilk görüldüğü an (ms); 0 = kurulumda vardı
   let tmpPerks = null;
   let welcomeStep = 1;   // karşılama adımları aynı adreste; geri tuşu tanıtıma dönmesin
 
@@ -54,9 +70,15 @@
   const dDiff = (a, b) => Math.round((b - a) / DAY);
   const fDay = d => d.getDate() + " " + MONTHS[d.getMonth()];
   const fLong = d => d.getDate() + " " + MONTHS[d.getMonth()] + " " + WD[d.getDay()];
+  const isoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
   function statusOf(c, now, t0) {
-    if (c.start) { const s = parseDay(c.start); if (s > t0) return { kind: "soon", startIn: dDiff(t0, s), startDate: s }; }
+    if (c.start) {
+      const s = parseDay(c.start);
+      if (s > t0) return { kind: "soon", startIn: dDiff(t0, s), startDate: s };
+      if (!c.end) return { kind: "open", started: s };           // sezon indirimi başladı, bitişi açıklanmadı
+    }
     if (!c.end) return { kind: "open" };
     const e = parseDay(c.end), eod = new Date(e.getFullYear(), e.getMonth(), e.getDate(), 23, 59, 59);
     if (eod < now) return { kind: "expired" };
@@ -72,10 +94,23 @@
   function refresh() {
     const now = new Date(), t0 = today0();
     CTX = { now, t0 };
-    ALL = RAW.map(c => ({ ...c, key: keyOf(c), b: BRANDS[c.brand] || { name: c.brand, color: "#444", kind: "giyim" }, st: statusOf(c, now, t0) }));
+    ALL = RAW.map(c => ({ ...c, key: keyOf(c), b: BRANDS[c.brand] || { name: c.brand, color: "#444", kind: "giyim", url: "#" }, st: statusOf(c, now, t0) }));
     BYKEY = Object.fromEntries(ALL.map(c => [c.key, c]));
     ITEMS = ALL.filter(c => c.st.kind !== "expired");
   }
+
+  // "Yeni" takibi: ilk açılışta her şey görülmüş sayılır; sonraki açılışlarda listeye yeni girenler 3 gün "Yeni" etiketi alır
+  function trackSeen() {
+    const now = Date.now();
+    let changed = false;
+    if (!seen || typeof seen !== "object") { seen = {}; ALL.forEach(c => { seen[c.key] = 0; }); changed = true; }
+    else {
+      ALL.forEach(c => { if (!(c.key in seen)) { seen[c.key] = now; changed = true; } });
+      Object.keys(seen).forEach(k => { if (!BYKEY[k]) { delete seen[k]; changed = true; } });
+    }
+    if (changed) save("ir-seen", seen);
+  }
+  const isNew = c => !!seen && seen[c.key] > 0 && Date.now() - seen[c.key] < 3 * DAY;
 
   /* ================= Yardımcılar ================= */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
@@ -103,7 +138,34 @@
   const inTime = (c, t) => t === "today" ? c.st.kind === "active" && c.st.daysLeft === 0
     : t === "week" ? c.st.kind === "active" && c.st.daysLeft <= 7
     : t === "soon" ? c.st.kind === "soon"
+    : t === "new" ? isNew(c)
     : true;
+  const outUrl = c => (c && (c.aff || (c.b && c.b.aff) || (c.b && c.b.url))) || "#";
+  const brandUrl = k => BRANDS[k].aff || BRANDS[k].url;
+  const relOut = aff => aff ? "noopener sponsored" : "noopener";
+  const watchedLive = k => brandsOf(specificFor(k)).length;
+  const newIn = list => list.filter(isNew).length;
+
+  /* ================= Ölçüm (Google Analytics yalnızca izinle) ================= */
+  function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
+  function loadAnalytics() {
+    if (!SITE.ga4 || window.gtag) return;
+    const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(SITE.ga4);
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date()); window.gtag("config", SITE.ga4, { anonymize_ip: true });
+  }
+  function consentBar() {
+    if (!SITE.ga4) return;
+    const c = load("ir-consent", null);
+    if (c === "yes") { loadAnalytics(); return; }
+    if (c === "no") return;
+    const el = document.createElement("div");
+    el.className = "consent"; el.id = "consent";
+    el.innerHTML = '<p>Siteyi geliştirmek için anonim kullanım istatistiği (Google Analytics çerezleri) kullanmak istiyoruz. <a href="#/gizlilik">Ayrıntılar</a></p><div class="consent-b"><button class="btn line" data-consent="no">Reddet</button><button class="btn" data-consent="yes">İzin ver</button></div>';
+    document.body.appendChild(el);
+  }
 
   /* ================= İkonlar ================= */
   const I = {
@@ -113,6 +175,8 @@
     share: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
     star: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',
+    cal: '<svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>',
     chev: '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
     ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>'
   };
@@ -123,7 +187,7 @@
       (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="İndirim Radarı ana sayfa"><span class="bm">%</span><b>İndirim<span>Radarı</span></b></a>') +
       (extra || "") +
       '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a></div>" +
-      '<div class="appbar-sub"><a class="search-pill" href="#/ara">' + I.search + "<span>Mont, bot, mağaza ara…</span></a></div></header>";
+      '<div class="appbar-sub"><a class="search-pill" href="#/ara">' + I.search + "<span>Mont, bot, takı, mağaza ara…</span></a></div></header>";
   }
   function appbarBack(title, parent, actions) {
     return '<header class="appbar"><div class="appbar-in">' +
@@ -137,7 +201,7 @@
   function whenText(c) {
     const s = c.st;
     if (s.kind === "soon") return { t: (s.startIn === 1 ? "Yarın başlıyor" : s.startIn + " gün sonra başlıyor") + " · " + fDay(s.startDate), cls: "start" };
-    if (s.kind === "open") return { t: "Bitiş tarihi açıklanmamış", cls: "" };
+    if (s.kind === "open") return s.started ? { t: "Başladı · " + fDay(s.started), cls: "start" } : { t: "Bitiş tarihi açıklanmamış", cls: "" };
     if (s.daysLeft === 0) { const h = Math.floor(s.msLeft / 3600000); return { t: "Bugün bitiyor" + (h > 0 ? " · " + h + " saat kaldı" : " · son dakikalar"), cls: "hot" }; }
     if (s.daysLeft === 1) return { t: "Yarın bitiyor", cls: "hot" };
     return { t: s.daysLeft + " gün kaldı · " + fDay(s.endDate), cls: s.daysLeft <= 3 ? "soon" : "" };
@@ -149,6 +213,8 @@
     }
     if (c.st.kind === "active" && c.st.daysLeft === 0) return '<span class="tag last">Son gün</span>';
     if (c.st.kind === "soon") return '<span class="tag start">Yakında</span>';
+    if (c.st.kind === "open" && c.st.started) return '<span class="tag start">Başladı</span>';
+    if (isNew(c)) return '<span class="tag new">Yeni</span>';
     if (c.code) return '<span class="tag code">Kod</span>';
     return "";
   }
@@ -171,8 +237,12 @@
     return '<div class="empty"><div class="e-ic">' + icon + "</div><b>" + title + "</b><p>" + text + "</p>" + (btnHref ? '<a class="btn" href="' + btnHref + '">' + btnText + "</a>" : "") + "</div>";
   }
   function timeChips(t, base, hrefFor) {
-    const tabs = [["all","Tümü"],["today","Bugün biter"],["week","7 gün içinde"],["soon","Yakında"]];
-    return tabs.map(([k, l]) => '<a class="chip' + (t === k ? " on" : "") + '" href="' + hrefFor(k) + '">' + l + ' <span class="n">' + base.filter(c => inTime(c, k)).length + "</span></a>").join("");
+    const tabs = [["all","Tümü"],["today","Bugün biter"],["week","7 gün içinde"],["soon","Yakında"],["new","Yeni"]];
+    return tabs.map(([k, l]) => {
+      const n = base.filter(c => inTime(c, k)).length;
+      if (k === "new" && !n && t !== "new") return "";
+      return '<a class="chip' + (t === k ? " on" : "") + '" href="' + hrefFor(k) + '">' + l + ' <span class="n">' + n + "</span></a>";
+    }).join("");
   }
   function genderSelect() {
     return '<label class="chip-select' + (gender !== "all" ? " on" : "") + '"><span class="sr">Kimin için</span><select data-gender-select>' +
@@ -186,6 +256,21 @@
     }).join("") + "</div></div>").join("");
   }
   const perkCount = () => ITEMS.filter(c => isLive(c) && genOK(c) && c.perk && c.perk.some(p => userPerks.has(p))).length;
+  function tile(p, label) {
+    const n = watchedLive(p.k);
+    return '<a class="tile' + (watch.has(p.k) ? " watched" : "") + '" href="#/urun/' + p.k + '"><span class="ic">' + p.icon + '</span><span class="nm">' + esc(p.name) + "</span>" +
+      '<span class="ct">' + (n ? "<b>" + n + "</b> " + (label || "mağaza") : "mağaza geneli") + "</span>" + (watch.has(p.k) ? '<i class="w-dot" aria-label="Takipte"></i>' : "") + "</a>";
+  }
+  function watchRow(k) {
+    const p = PMAP[k]; if (!p) return "";
+    const spec = specificFor(k), n = brandsOf(spec).length, nn = newIn(spec);
+    return '<div class="store"><a href="#/urun/' + k + '" style="display:contents"><span class="logo" style="background:#f2f2ee;font-size:24px">' + p.icon + '</span><span class="s-main"><span class="s-nm">' + esc(p.name) +
+      (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + (n ? "<b>" + n + "</b> mağazada doğrudan indirim" : "Şu an doğrudan indirim yok · mağaza geneli kampanyalara bak") + "</span></span></a>" +
+      '<button class="star-btn bell on" data-watch="' + k + '" aria-pressed="true" aria-label="' + esc(p.name) + ' takibini bırak">' + I.bell + "</button></div>";
+  }
+  function footerLinks() {
+    return '<nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
+  }
 
   /* ================= Ekranlar ================= */
 
@@ -203,8 +288,8 @@
     const brandN = brandsOf(ITEMS).length;
     return { noTab: true, noBar: true, html:
       '<div class="onb"><div class="onb-top"><div class="dots" aria-label="Adım 1 / 2"><i class="on"></i><i></i></div><button class="skip" data-finish="skip">Geç</button></div>' +
-      '<div class="onb-body"><div class="onb-hero"><div class="bm">%</div><h1>Giyim indirimleri tek yerde</h1><p>' + brandN + ' mağazanın güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu gör.</p></div>' +
-      '<ul class="onb-points"><li><span>🧥</span>Ürüne göre: mont, bot, gömlek…</li><li><span>⏰</span>Ne zaman bittiği, ne zaman başlayacağı</li><li><span>💳</span>Kartına ve operatörüne özel indirimler</li></ul>' +
+      '<div class="onb-body"><div class="onb-hero"><div class="bm">%</div><h1>Giyimden takıya, indirimler tek yerde</h1><p>' + brandN + ' mağazanın güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu gör.</p></div>' +
+      '<ul class="onb-points"><li><span>🧥</span>Ürüne göre: mont, bot, takı, parfüm…</li><li><span>📅</span>Ne zaman bitiyor, ne zaman başlıyor; takvimine hatırlatma</li><li><span>💳</span>Kartına ve operatörüne özel indirimler</li></ul>' +
       '<div class="onb-q">Kimin için bakıyorsun?</div><div class="options">' +
       GENDERS.map(([k, l, e]) => '<button class="opt' + (gender === k && onboarded ? " on" : "") + '" data-onb-gender="' + k + '"><span class="e">' + e + "</span>" + l + "</button>").join("") +
       "</div></div></div>" };
@@ -213,42 +298,57 @@
   // --- Keşfet ---
   function scrHome() {
     const live = ITEMS.filter(c => isLive(c) && vis(c));
-    const ending = live.filter(c => c.st.kind === "active" && c.st.daysLeft <= 1).sort(byPct);
-    const seen = new Set();
-    const top = live.filter(c => c.pct > 0 && !c.perk).sort(byPct).filter(c => seen.has(c.brand) ? false : seen.add(c.brand)).slice(0, 8);
-    const soon = ITEMS.filter(c => c.st.kind === "soon" && genOK(c)).sort(byEnd);
+    const ending = live.filter(c => c.st.kind === "active" && c.st.daysLeft <= 1).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byPct(a, b));
+    const todayN = live.filter(c => c.st.kind === "active" && c.st.daysLeft === 0).length;
+    const fresh = live.filter(isNew).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byPct(a, b));
+    const seenB = new Set();
+    const top = live.filter(c => c.pct > 0 && !c.perk && c.type !== "sezon").sort(byPct).filter(c => seenB.has(c.brand) ? false : seenB.add(c.brand)).slice(0, 8);
+    const season = ITEMS.filter(c => c.type === "sezon" && genOK(c) && (c.st.kind === "soon" || (c.st.kind === "open" && c.st.started))).sort((a, b) => {
+      const da = a.st.kind === "soon" ? a.st.startDate : a.st.started, db = b.st.kind === "soon" ? b.st.startDate : b.st.started; return da - db; });
     const stores = Object.keys(BRANDS).filter(k => liveFor(k).length).sort((a, b) => (favs.has(b) - favs.has(a)) || (liveFor(b).length - liveFor(a).length)).slice(0, 14);
     const pc = perkCount();
-
-    const tiles = HOME_TILES.map(k => PMAP[k]).filter(Boolean).map(p => {
-      const n = brandsOf(specificFor(p.k)).length;
-      return '<a class="tile" href="#/urun/' + p.k + '"><span class="ic">' + p.icon + '</span><span class="nm">' + esc(p.name) + "</span>" + (n ? '<span class="ct"><b>' + n + "</b> mağaza</span>" : "") + "</a>";
-    }).join("") + '<a class="tile more" href="#/kategoriler"><span class="ic">▦</span><span class="nm">Tümü</span><span class="ct">' + PRODUCTS.length + " kategori</span></a>";
+    const favNew = fresh.filter(c => favs.has(c.brand)).length;
+    const watchList = [...watch].filter(k => PMAP[k]);
+    const tiles = HOME_TILES.map(k => PMAP[k]).filter(Boolean).map(p => tile(p)).join("") +
+      '<a class="tile more" href="#/kategoriler"><span class="ic">▦</span><span class="nm">Tümü</span><span class="ct">' + PRODUCTS.length + " kategori</span></a>";
+    const quick = '<div class="chips quick">' +
+      '<a class="chip" href="#/takvim">📅 İndirim takvimi</a>' +
+      (todayN ? '<a class="chip" href="#/kampanyalar?t=today">⏰ Bugün bitenler <span class="n">' + todayN + "</span></a>" : "") +
+      (fresh.length ? '<a class="chip" href="#/kampanyalar?t=new">✨ Yeni <span class="n">' + fresh.length + "</span></a>" : "") + "</div>";
+    const seasonRow = c => {
+      const st = c.st.kind === "soon", d = st ? c.st.startDate : c.st.started;
+      return '<a class="cal" href="#/kampanya/' + c.key + '"><span class="date' + (st ? "" : " live") + '"><b>' + d.getDate() + "</b><span>" + MON_S[d.getMonth()] + '</span></span><span class="c-main"><span class="c-nm">' + esc(c.b.name) +
+        '</span><br><span class="c-sub">' + esc(c.badge) + " · " + (st ? (c.st.startIn === 1 ? "yarın başlıyor" : c.st.startIn + " gün sonra") : "indirim başladı") + "</span></span>" + I.chev + "</a>";
+    };
 
     return { tab: "kesfet", html: appbarRoot("") +
-      '<div class="hello"><h2>Ne almak <span>istiyorsun?</span></h2><p>' + live.length + " aktif kampanya · " + (gender !== "all" ? GENDER_LABEL[gender] + " için" : "herkes için") + "</p></div>" +
-      '<section class="section" style="margin-top:14px"><div class="tiles">' + tiles + "</div></section>" +
+      '<div class="hello"><h2>Ne almak <span>istiyorsun?</span></h2><p>' + live.length + " aktif kampanya · " + brandsOf(live).length + " mağaza" +
+        (favNew ? ' · <b class="hl">favori mağazalarında ' + favNew + " yeni</b>" : fresh.length ? ' · <b class="hl">son ziyaretinden beri ' + fresh.length + " yeni</b>" : "") + "</p></div>" +
+      quick +
+      (watchList.length ? '<section class="section" style="margin-top:12px">' + secHead("Takip ettiklerin", "Her açışta önce bunlar", "#/favoriler?s=urun", "Düzenle") + '<div class="list">' + watchList.map(watchRow).join("") + "</div></section>" : "") +
+      '<section class="section" style="margin-top:' + (watchList.length ? "26px" : "6px") + '"><div class="tiles">' + tiles + "</div></section>" +
+      (!watchList.length && !load("ir-hint", false) ? '<div class="hint"><span class="b-ic">🔔</span><span class="b-tx"><b>Aradığın ürünü takip et</b><span>Bir kategoriyi açıp “Takip et”e dokun; her girişte en üstte, yenileriyle birlikte görünsün.</span></span><button class="hint-x" data-hide-hint aria-label="İpucunu kapat">×</button></div>' : "") +
       '<section class="section">' +
         '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>' + (userPerks.size ? pc + " kampanya sana özel" : "Kartına ve operatörüne özel") + "</b><span>" + (userPerks.size ? "Seçtiğin kart ve üyeliklerle geçenler" : "Bonus, World, Turkcell, Hopi… Seç, sana geçenleri gör") + "</span></span>" + I.chev + "</a>" +
         '<a class="banner" href="#/sana-ozel?goster=ogrenci"><span class="b-ic">🎓</span><span class="b-tx"><b>Öğrenci ve öğretmen indirimleri</b><span>edu.tr e-postan ya da öğretmen kartınla</span></span>' + I.chev + "</a></section>" +
+      (fresh.length ? '<section class="section">' + secHead("Yeni eklenenler", "Son ziyaretinden beri listeye girenler", "#/kampanyalar?t=new", "Tümü") + '<div class="rail">' + fresh.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
       (ending.length ? '<section class="section">' + secHead("Kaçırma, bitiyor", ending.length + " kampanya bugün ya da yarın bitiyor", "#/kampanyalar?t=week", "Bu hafta") + '<div class="rail">' + ending.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
-      (soon.length ? '<section class="section">' + secHead("Yaklaşan büyük indirimler", "Duyurulan sezon indirimi tarihleri") + '<div class="list">' + soon.map(c =>
-        '<a class="cal" href="#/kampanya/' + c.key + '"><span class="date"><b>' + c.st.startDate.getDate() + "</b><span>" + MON_S[c.st.startDate.getMonth()] + '</span></span><span class="c-main"><span class="c-nm">' + esc(c.b.name) + '</span><br><span class="c-sub">' + esc(c.badge) + " · " + (c.st.startIn === 1 ? "yarın" : c.st.startIn + " gün sonra") + "</span></span>" + I.chev + "</a>").join("") + "</div></section>" : "") +
+      (season.length ? '<section class="section">' + secHead("Sezon indirimleri", "Duyurulan başlangıç tarihleri", "#/takvim", "Takvim") + '<div class="list">' + season.map(seasonRow).join("") + "</div></section>" : "") +
       '<section class="section">' + secHead("En yüksek indirimler", "Her mağazanın en yüksek oranlı kampanyası", "#/kampanyalar?s=pct", "Tümü") + list(top) + "</section>" +
       '<section class="section">' + secHead("Mağazalar", "", "#/magazalar", "Tümü") + '<div class="strip">' + stores.map(k =>
         '<a class="schip" href="#/marka/' + k + '"><span class="logo" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + "<i>" + liveFor(k).length + '</i></span><span class="nm">' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" +
-      '<div class="pad" style="margin-top:22px"><a class="btn block line" href="#/kampanyalar">Tüm kampanyaları gör</a></div>' +
-      '<p class="note" style="text-align:center;margin-top:18px">Veriler ' + dataDate() + " tarihinde kontrol edildi.</p>" };
+      '<div class="btn-row" style="margin-top:22px"><a class="btn line" href="#/kampanyalar">Tüm kampanyalar</a><a class="btn line" href="#/takvim">' + I.cal + "Takvim</a></div>" +
+      '<p class="note" style="text-align:center;margin-top:18px">Veriler ' + dataDate() + " tarihinde kontrol edildi. Satın almadan önce mağazada doğrula.</p>" + footerLinks() };
   }
 
-  // --- Kategoriler ---
+  // --- Kategoriler (gruplu) ---
   function scrCategories() {
+    const groups = PGROUPS.map(g => {
+      const ps = PRODUCTS.filter(p => p.g === g.k);
+      return ps.length ? '<div class="group-title">' + esc(g.name) + '</div><div class="tiles big">' + ps.map(p => tile(p, "mağazada")).join("") + "</div>" : "";
+    }).join("");
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") +
-      '<p class="count" style="padding-top:14px">Ürünü seç, o üründe indirim yapan mağazaları gör.</p>' +
-      '<div class="tiles big">' + PRODUCTS.map(p => {
-        const n = brandsOf(specificFor(p.k)).length;
-        return '<a class="tile" href="#/urun/' + p.k + '"><span class="ic">' + p.icon + '</span><span class="nm">' + esc(p.name) + '</span><span class="ct">' + (n ? "<b>" + n + "</b> mağazada" : "mağaza geneli") + "</span></a>";
-      }).join("") + "</div>" };
+      '<p class="count" style="padding-top:14px">Ürünü seç, o üründe indirim yapan mağazaları gör. 🔔 ile takip ettiklerin Keşfet\'te en üstte çıkar.</p>' + groups };
   }
 
   // --- Kategori detayı ---
@@ -262,10 +362,13 @@
     const gen = Object.values(byBrand).map(l => { l.sort(byPct); return { best: l[0], more: l.length - 1 }; }).sort((a, b) => byPct(a.best, b.best));
     const base = specAll.concat(generalFor(k));
     const href = x => "#/urun/" + k + (x === "all" ? "" : "?t=" + x);
-    return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler") +
+    const w = watch.has(k);
+    const lower = norm(p.name);
+    return { tab: "kategoriler", html: appbarBack(p.name, "#/kategoriler",
+        '<button class="watch-btn' + (w ? " on" : "") + '" data-watch="' + k + '" aria-pressed="' + w + '">' + I.bell + "<span>" + (w ? "Takipte" : "Takip et") + "</span></button>") +
       '<div class="chips">' + timeChips(t, base, href) + '<span class="divider-v"></span>' + genderSelect() + "</div>" +
-      '<section class="section" style="margin-top:6px">' + secHead(p.icon + " Doğrudan " + esc(norm(p.name)) + " indirimi", spec.length ? brandsOf(spec).length + " mağaza · " + spec.length + " kampanya" : "") +
-        (spec.length ? list(spec) : empty("🔍", "Bu filtrede doğrudan " + esc(norm(p.name)) + " kampanyası yok", "Aşağıda tüm ürünlerinde indirim yapan mağazalara bak; " + esc(norm(p.name)) + " de dahil olabilir.")) + "</section>" +
+      '<section class="section" style="margin-top:6px">' + secHead(p.icon + " Doğrudan " + esc(lower) + " indirimi", spec.length ? brandsOf(spec).length + " mağaza · " + spec.length + " kampanya" : "") +
+        (spec.length ? list(spec) : empty("🔍", "Bu filtrede doğrudan " + esc(lower) + " kampanyası yok", "Aşağıda tüm ürünlerinde indirim yapan mağazalara bak; " + esc(lower) + " de dahil olabilir.")) + "</section>" +
       (gen.length ? '<section class="section">' + secHead("Mağazanın tamamında indirim", esc(p.name) + " de dahil olabilir · mağaza başına en iyi kampanya") +
         '<div class="list">' + gen.map(r => dealRow(r.best, { extra: r.more ? "+" + r.more + " kampanya" : "" })).join("") + "</div></section>" : "") };
   }
@@ -275,10 +378,12 @@
     const live = liveFor(k), soon = ITEMS.filter(c => c.brand === k && c.st.kind === "soon");
     const maxPct = live.reduce((m, c) => Math.max(m, c.pct || 0), 0);
     const anyLive = ITEMS.some(c => c.brand === k && isLive(c) && perkOK(c));
+    const nn = newIn(live);
     const sub = live.length ? "<b>" + live.length + "</b> kampanya" + (maxPct ? " · %" + maxPct + "'e kadar" : "")
-      : soon.length ? "İndirim " + fDay(soon[0].st.startDate) + "'da başlıyor"
+      : soon.length ? "İndirim başlıyor: " + fDay(soon[0].st.startDate)
       : anyLive && gender !== "all" ? GENDER_LABEL[gender] + " için kampanya yok" : "Şu an kampanya yok";
-    return '<div class="store" data-name="' + esc(norm(BRANDS[k].name)) + '"><a href="#/marka/' + k + '" style="display:contents"><span class="logo" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + '</span><span class="s-main"><span class="s-nm">' + esc(BRANDS[k].name) + '</span><br><span class="s-sub">' + sub + "</span></span></a>" +
+    return '<div class="store" data-name="' + esc(norm(BRANDS[k].name)) + '"><a href="#/marka/' + k + '" style="display:contents"><span class="logo" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + '</span><span class="s-main"><span class="s-nm">' + esc(BRANDS[k].name) +
+      (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + sub + "</span></span></a>" +
       '<button class="star-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(BRANDS[k].name) + ' favori">' + I.star + "</button></div>";
   }
   function scrStores() {
@@ -310,7 +415,7 @@
         '<button class="icon-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="Favorilere ekle">' + I.star + "</button>") +
       '<div class="store-head"><span class="logo lg" style="background:' + b.color + '">' + esc(mono(k)) + '</span><div><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
         (live.length ? live.length + " aktif kampanya" + (maxPct ? " · en yüksek %" + maxPct : "") : "Şu an aktif kampanya yok") + "</div></div></div>" +
-      '<div class="pad" style="margin-top:12px"><a class="btn block" href="' + esc(b.url) + '" target="_blank" rel="noopener">Mağazanın sitesine git ' + I.ext + "</a></div>" +
+      '<div class="pad" style="margin-top:12px"><a class="btn block" href="' + esc(brandUrl(k)) + '" target="_blank" rel="' + relOut(b.aff) + '" data-out="' + k + '">Mağazanın sitesine git ' + I.ext + "</a></div>" +
       (stale ? '<div class="warn-box">Bu mağazanın verisi ' + fLong(chk) + " tarihinde kontrol edildi. Satın almadan önce mağazanın sitesinde doğrula.</div>" : "") +
       (chipKeys.length > 1 ? '<div class="chips" style="margin-top:6px"><a class="chip' + (sel === "all" ? " on" : "") + '" href="#/marka/' + k + '">Hepsi <span class="n">' + all.length + "</span></a>" +
         chipKeys.map(p => '<a class="chip' + (sel === p ? " on" : "") + '" href="#/marka/' + k + "?u=" + p + '">' + esc(p === "genel" ? "Mağaza geneli" : PMAP[p] ? PMAP[p].name : p) + ' <span class="n">' + prods[p] + "</span></a>").join("") + "</div>" : '<div style="height:12px"></div>') +
@@ -341,13 +446,14 @@
       '<p class="note">Turkcell kampanyalarında operatörün sitesinde bitiş tarihi yazmıyor; mağazada sormanı öneririz. Taksit kampanyaları indirim değil, ödeme kolaylığıdır. Seçimlerin sadece bu cihazda saklanır.</p>' };
   }
 
-  // --- Favoriler ---
+  // --- Favoriler: Kampanyalarım · Mağazalarım · Ürünlerim ---
   function scrFavs(params) {
-    const seg = params.s === "magaza" ? "magaza" : "kampanya";
+    const seg = params.s === "magaza" ? "magaza" : params.s === "urun" ? "urun" : "kampanya";
     const keys = [...saved];
     const liveSaved = keys.map(k => BYKEY[k]).filter(c => c && c.st.kind !== "expired").sort(byEnd);
     const gone = keys.length - liveSaved.length;
     const favStores = Object.keys(BRANDS).filter(k => favs.has(k)).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+    const watchList = [...watch].filter(k => PMAP[k]);
     const shareBtn = seg === "kampanya" && liveSaved.length ? '<button class="icon-btn" data-share-list aria-label="Listeyi paylaş">' + I.share + "</button>" : "";
     let body;
     if (seg === "kampanya") {
@@ -355,12 +461,16 @@
           '<div class="pad" style="margin-top:14px"><button class="btn block line" data-share-list>' + I.share + " Listeyi paylaş (WhatsApp vb.)</button></div>"
         : empty("♡", "Henüz kayıtlı kampanya yok", "Bir kampanyayı açıp “Kaydet”e dokun; burada toplansın, istersen WhatsApp'tan paylaş.", "#/", "Kampanyalara göz at");
       if (gone) body += '<p class="note">' + gone + ' kaydının süresi doldu. <button class="link-btn" data-clear-gone>Temizle</button></p>';
-    } else {
+    } else if (seg === "magaza") {
       body = favStores.length ? '<div class="list">' + favStores.map(storeRow).join("") + "</div>"
-        : empty("☆", "Favori mağazan yok", "Mağaza sayfasında ★'a dokun; favorilerin Keşfet'te önce görünsün.", "#/magazalar", "Mağazalara git");
+        : empty("☆", "Favori mağazan yok", "Mağaza sayfasında ★'a dokun; favorilerinin yeni kampanyaları Keşfet'te önce görünsün.", "#/magazalar", "Mağazalara git");
+    } else {
+      body = watchList.length ? '<div class="list">' + watchList.map(watchRow).join("") + "</div>"
+        : empty("🔔", "Takip ettiğin ürün yok", "Bir kategoriyi açıp “Takip et”e dokun; Keşfet'te en üstte, yenileriyle birlikte görünsün.", "#/kategoriler", "Kategorilere git");
     }
+    const seg3 = [["kampanya","Kampanyalar",liveSaved.length,"#/favoriler"],["magaza","Mağazalar",favStores.length,"#/favoriler?s=magaza"],["urun","Ürünler",watchList.length,"#/favoriler?s=urun"]];
     return { tab: "fav", html: appbarRoot("Favoriler", shareBtn) +
-      '<div class="chips"><a class="chip' + (seg === "kampanya" ? " on" : "") + '" href="#/favoriler">Kampanyalarım <span class="n">' + liveSaved.length + '</span></a><a class="chip' + (seg === "magaza" ? " on" : "") + '" href="#/favoriler?s=magaza">Mağazalarım <span class="n">' + favStores.length + "</span></a></div>" + body };
+      '<div class="chips">' + seg3.map(([k, l, n, h]) => '<a class="chip' + (seg === k ? " on" : "") + '" href="' + h + '">' + l + ' <span class="n">' + n + "</span></a>").join("") + "</div>" + body };
   }
 
   // --- Arama ---
@@ -379,7 +489,7 @@
     }).sort(byEnd);
     let h = "";
     if (pMatch.length) h += '<section class="section" style="margin-top:14px">' + secHead("Kategoriler") + '<div class="list">' + pMatch.map(p =>
-      '<a class="store" href="#/urun/' + p.k + '"><span class="logo" style="background:#f2f2ee;font-size:24px">' + p.icon + '</span><span class="s-main"><span class="s-nm">' + esc(p.name) + '</span><br><span class="s-sub">' + brandsOf(specificFor(p.k)).length + " mağazada doğrudan indirim</span></span>" + I.chev + "</a>").join("") + "</div></section>";
+      '<a class="store" href="#/urun/' + p.k + '"><span class="logo" style="background:#f2f2ee;font-size:24px">' + p.icon + '</span><span class="s-main"><span class="s-nm">' + esc(p.name) + '</span><br><span class="s-sub">' + watchedLive(p.k) + " mağazada doğrudan indirim</span></span>" + I.chev + "</a>").join("") + "</div></section>";
     if (bMatch.length) h += '<section class="section">' + secHead("Mağazalar") + '<div class="list">' + bMatch.map(storeRow).join("") + "</div></section>";
     h += '<section class="section">' + secHead("Kampanyalar", deals.length + " sonuç") + (deals.length ? list(deals.slice(0, 60)) : empty("🔍", "Kampanya bulunamadı", "Daha kısa ya da farklı bir kelime dene: “mont”, “bot”, “koton”…")) + "</section>";
     return h;
@@ -388,13 +498,20 @@
     const q = params.q || "";
     return { noTab: true, html:
       '<header class="appbar"><div class="appbar-in"><button class="icon-btn" data-back="#/" aria-label="Geri">' + I.back + '</button>' +
-      '<label class="search-field" style="margin-right:8px">' + I.search + '<span class="sr">Ara</span><input type="search" id="q" value="' + esc(q) + '" placeholder="Mont, bot, mağaza ara…" autocomplete="off" enterkeyhint="search"></label>' +
+      '<label class="search-field" style="margin-right:8px">' + I.search + '<span class="sr">Ara</span><input type="search" id="q" value="' + esc(q) + '" placeholder="Mont, bot, takı, mağaza ara…" autocomplete="off" enterkeyhint="search"></label>' +
       '<button class="clear-btn" data-clear-q aria-label="Aramayı temizle"' + (q ? "" : " hidden") + ">×</button></div></header>" +
       '<div id="results">' + searchResults(q) + "</div>", after: () => { const el = document.getElementById("q"); if (el && !q) setTimeout(() => el.focus(), 60); } };
   }
 
-  // --- Tüm kampanyalar ---
+  // --- Tüm kampanyalar (ve "şu gün bitenler") ---
   function scrAll(params) {
+    if (params.gun && /^\d{4}-\d\d-\d\d$/.test(params.gun)) {
+      const d = parseDay(params.gun);
+      const l = ITEMS.filter(c => vis(c) && c.st.kind === "active" && sameDay(c.st.endDate, d)).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byPct(a, b));
+      return { tab: "kesfet", html: appbarBack(fDay(d) + " bitenler", "#/takvim") +
+        '<p class="count" style="padding-top:14px"><b>' + l.length + "</b> kampanyanın son günü " + fLong(d) + ". Favori mağazaların önce.</p>" +
+        (l.length ? list(l) : empty("🗓️", "Bu güne biten kampanya yok", "", "#/takvim", "Takvime dön")) };
+    }
     const t = params.t || "all", s = params.s === "pct" ? "pct" : "end";
     const base = ITEMS.filter(c => vis(c));
     const l = base.filter(c => inTime(c, t)).sort(s === "pct" ? byPct : byEnd);
@@ -407,7 +524,45 @@
       (l.length ? list(l) : empty("🔍", "Bu filtrede kampanya yok", "Zaman filtresini “Tümü” yap ya da “Herkes için”i seç.")) };
   }
 
+  // --- İndirim takvimi ---
+  function scrCalendar() {
+    const t0 = CTX.t0;
+    const started = ITEMS.filter(c => c.type === "sezon" && genOK(c) && c.st.kind === "open" && c.st.started).sort((a, b) => a.st.started - b.st.started);
+    let out = "";
+    let shown = 0;
+    for (let i = 0; i <= 30; i++) {
+      const d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i);
+      const starts = ITEMS.filter(c => c.st.kind === "soon" && genOK(c) && sameDay(c.st.startDate, d));
+      const ends = ITEMS.filter(c => c.st.kind === "active" && vis(c) && sameDay(c.st.endDate, d));
+      if (!starts.length && !ends.length) continue;
+      shown++;
+      const favEnds = ends.filter(c => favs.has(c.brand) || saved.has(c.key)).sort(byPct);
+      const rest = ends.filter(c => !favs.has(c.brand) && !saved.has(c.key));
+      const restBrands = brandsOf(rest);
+      const label = i === 0 ? "Bugün" : i === 1 ? "Yarın" : WD[d.getDay()];
+      out += '<section class="day"><div class="day-head"><span class="dh-d"><b>' + d.getDate() + "</b>" + MON_S[d.getMonth()] + '</span><span class="dh-t"><b>' + label + "</b>" + (i > 1 ? "" : " · " + fDay(d)) + "</span></div><div class=\"list\">" +
+        starts.map(c => '<div class="ev"><a class="ev-main" href="#/kampanya/' + c.key + '"><span class="logo sm" style="background:' + c.b.color + '">' + esc(mono(c.brand)) + '</span><span class="ev-tx"><b>' + esc(c.b.name) + ' indirimi başlıyor</b><span>' + esc(c.badge) + " · " + esc(c.title) + "</span></span></a>" +
+          '<button class="star-btn bell" data-remind="' + c.key + '" aria-label="' + esc(c.b.name) + ' için hatırlatma kur">' + I.bell + "</button></div>").join("") +
+        favEnds.map(c => dealRow(c, { extra: favs.has(c.brand) ? "★ favori" : "kayıtlı" })).join("") +
+        (rest.length ? '<a class="ev ev-more" href="#/kampanyalar?gun=' + isoDay(d) + '"><span class="stack">' + restBrands.slice(0, 3).map(k => '<span class="logo sm" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + "</span>").join("") + '</span><span class="ev-tx"><b>' +
+          rest.length + " kampanya bitiyor</b><span>" + esc(restBrands.slice(0, 3).map(k => BRANDS[k].name).join(", ")) + (restBrands.length > 3 ? " ve " + (restBrands.length - 3) + " mağaza daha" : "") + "</span></span>" + I.chev + "</a>" : "") +
+        "</div></section>";
+    }
+    return { tab: "kesfet", html: appbarBack("İndirim takvimi", "#/") +
+      '<p class="count" style="padding-top:14px">Önümüzdeki 30 gün: hangi indirim ne zaman başlıyor, hangisi ne zaman bitiyor. 🔔 ile telefonunun takvimine hatırlatma ekle.</p>' +
+      (started.length ? '<section class="section" style="margin-top:8px">' + secHead("Şu an süren sezon indirimleri", "") + list(started) + "</section>" : "") +
+      (shown ? '<div style="margin-top:16px">' + out + "</div>" : empty("🗓️", "Önümüzdeki günlerde kayıtlı tarih yok", "Yeni tarih açıklandığında burada görünecek.")) +
+      '<p class="note">Sezon indirimi tarihleri markaların duyurularına ve haberlere dayanır; mağaza değiştirebilir. Favori mağazalarının ve kaydettiğin kampanyaların bitişleri tek tek gösterilir.</p>' };
+  }
+
   // --- Kampanya detayı ---
+  function remindInfo(c) {
+    const s = c.st;
+    if (s.kind === "soon") return { date: s.startDate, hour: 9, title: c.b.name + " indirimi bugün başlıyor", label: "Başlayınca hatırlat", when: fLong(s.startDate) + " sabah 09:00" };
+    if (s.kind === "active" && s.daysLeft >= 1) return { date: s.endDate, hour: 10, title: c.b.name + ": kampanyanın son günü", label: "Bitmeden hatırlat", when: "son gün, " + fLong(s.endDate) + " saat 10:00" };
+    if (s.kind === "active" && s.daysLeft === 0 && new Date().getHours() < 17) return { date: s.endDate, hour: 18, title: c.b.name + ": kampanya bu gece bitiyor", label: "Akşam hatırlat (18:00)", when: "bugün saat 18:00" };
+    return null;
+  }
   function scrDeal(key) {
     const c = BYKEY[key];
     if (!c) return scrNotFound("Bu kampanya artık listede yok.");
@@ -416,20 +571,25 @@
     let timer;
     if (s.kind === "expired") timer = '<div class="timer"><span class="t-ic">⌛</span><div><b>Süresi doldu</b><span>Son gün ' + fLong(parseDay(c.end)) + "</span></div></div>";
     else if (s.kind === "soon") timer = '<div class="timer start"><span class="t-ic">🗓️</span><div><b>' + (s.startIn === 1 ? "Yarın başlıyor" : s.startIn + " gün sonra başlıyor") + "</b><span>" + fLong(s.startDate) + " · tarih haber kaynağına göre</span></div></div>";
+    else if (s.kind === "open" && s.started) timer = '<div class="timer start"><span class="t-ic">🛍️</span><div><b>İndirim başladı</b><span>' + fLong(s.started) + " başladı · bitiş tarihi açıklanmadı</span></div></div>";
     else if (s.kind === "open") timer = '<div class="timer"><span class="t-ic">⏳</span><div><b>Bitiş tarihi açıklanmamış</b><span>Kampanya sona ermiş olabilir, mağazada sor</span></div></div>';
     else {
       const d = s.daysLeft, h = Math.floor(s.msLeft % DAY / 3600000), hh = Math.floor(s.msLeft / 3600000);
       timer = '<div class="timer' + (d <= 1 ? " hot" : "") + '"><span class="t-ic">⏰</span><div><b>' +
         (d === 0 ? "Bugün bitiyor · " + hh + " saat kaldı" : d === 1 ? "Yarın bitiyor" : d + " gün " + h + " saat kaldı") + "</b><span>Son gün " + fLong(s.endDate) + "</span></div></div>";
     }
+    const r = remindInfo(c);
     const prodTxt = (c.prod || []).map(p => p === "genel" ? "Mağazanın geneli" : PMAP[p] ? PMAP[p].name : p).join(", ");
     const genTxt = (c.gen || []).length >= 3 ? "Herkes" : (c.gen || []).map(g => GENDER_LABEL[g]).join(", ");
     const isSaved = saved.has(c.key);
     const others = ITEMS.filter(x => x.brand === c.brand && x.key !== c.key && vis(x)).length;
+    const aff = c.aff || b.aff;
+    const report = SITE.email ? ' · <a href="mailto:' + esc(SITE.email) + "?subject=" + encodeURIComponent("Hata bildirimi: " + b.name) + "&body=" + encodeURIComponent(c.title + "\n" + siteUrl() + "#/kampanya/" + c.key + "\n\nSorun: ") + '">Hata bildir</a>' : "";
     return { noTab: true, html: appbarBack(b.name, "#/marka/" + c.brand, '<button class="icon-btn" data-share="' + c.key + '" aria-label="Paylaş">' + I.share + "</button>") +
       '<div class="dt"><a class="dt-head" href="#/marka/' + c.brand + '"><span class="logo lg" style="background:' + b.color + '">' + esc(mono(c.brand)) + '</span><span><span class="h-nm">' + esc(b.name) + '</span><br><span class="h-sub">' + TYPE[c.type] + "</span></span></a>" +
       '<div class="dt-badge">' + esc(c.badge) + '</div><h2 class="dt-title">' + esc(c.title) + "</h2></div>" +
       timer +
+      (r ? '<div class="pad" style="margin-top:10px"><button class="btn block line remind" data-remind="' + c.key + '">' + I.bell + esc(r.label) + "</button></div>" : "") +
       '<div class="info">' +
         (c.code ? '<div class="info-row"><span class="k">Kupon kodu</span><span class="code-box"><code>' + esc(c.code) + '</code><button class="copy-btn" data-copy="' + esc(c.code) + '">Kopyala</button></span></div>' : "") +
         (c.perk ? '<div class="info-row"><span class="k">Kimler için</span><span class="v">' + esc(c.perk.map(p => PERKS[p] ? PERKS[p].name + (PERKS[p].sub ? " (" + PERKS[p].sub + ")" : "") : p).join(", ")) + "</span></div>" : "") +
@@ -438,10 +598,10 @@
         '<div class="info-row"><span class="k">Cinsiyet</span><span class="v">' + esc(genTxt) + "</span></div>" +
       "</div>" +
       '<p class="note">Koşullar ve stok mağazanın sitesinde geçerlidir; satın almadan önce kontrol et. ' + (c.type === "sezon" ? "Tarih haber kaynağına dayanır. " : "") +
-        '<a href="' + esc(src) + '" target="_blank" rel="noopener">Kaynak' + (chk ? " · " + fDay(chk) + " kontrol" : "") + "</a></p>" +
-      (others ? '<div class="section" style="margin-top:16px"><a class="banner" href="#/marka/' + c.brand + '"><span class="logo" style="background:' + b.color + '">' + esc(mono(c.brand)) + '</span><span class="b-tx"><b>' + esc(b.name) + "'ın diğer kampanyaları</b><span>" + others + " kampanya daha</span></span>" + I.chev + "</a></div>" : "") +
+        '<a href="' + esc(src) + '" target="_blank" rel="noopener">Kaynak' + (chk ? " · " + fDay(chk) + " kontrol" : "") + "</a>" + report + "</p>" +
+      (others ? '<div class="section" style="margin-top:16px"><a class="banner" href="#/marka/' + c.brand + '"><span class="logo" style="background:' + b.color + '">' + esc(mono(c.brand)) + '</span><span class="b-tx"><b>Diğer ' + esc(b.name) + " kampanyaları</b><span>" + others + " kampanya daha</span></span>" + I.chev + "</a></div>" : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn line' + (isSaved ? " saved" : "") + '" data-save="' + c.key + '" aria-pressed="' + isSaved + '">' + I.heart + (isSaved ? "Kaydedildi" : "Kaydet") + "</button>" +
-      '<a class="btn accent" href="' + esc(b.url) + '" target="_blank" rel="noopener">Mağazaya git ' + I.ext + "</a></div></div>" };
+      '<a class="btn accent" href="' + esc(outUrl(c)) + '" target="_blank" rel="' + relOut(aff) + '" data-out="' + c.brand + '" data-ck="' + c.key + '">Mağazaya git ' + I.ext + "</a></div></div>" };
   }
 
   // --- Profil ---
@@ -452,16 +612,110 @@
       '<section class="section">' + secHead("Kartlarım ve üyeliklerim", "Seçtiklerine özel kampanyalar görünür") + perkChips(userPerks, "data-perk", false) + "</section>" +
       '<section class="section"><div class="p-card" style="padding:0">' +
         '<a class="p-row" href="#/favoriler"><span>Favorilerim</span>' + I.chev + "</a>" +
+        '<a class="p-row" href="#/favoriler?s=urun"><span>Takip ettiğim ürünler</span>' + I.chev + "</a>" +
+        '<a class="p-row" href="#/takvim"><span>İndirim takvimi</span>' + I.chev + "</a>" +
         '<a class="p-row" href="#/hosgeldin"><span>Tanıtımı yeniden göster</span>' + I.chev + "</a>" +
+      "</div></section>" +
+      '<section class="section"><div class="p-card" style="padding:0">' +
+        '<a class="p-row" href="#/hakkinda"><span>Hakkımızda' + (SITE.email ? " ve iletişim" : "") + "</span>" + I.chev + "</a>" +
+        '<a class="p-row" href="#/gizlilik"><span>Gizlilik ve çerezler</span>' + I.chev + "</a>" +
+        '<a class="p-row" href="#/kosullar"><span>Kullanım koşulları</span>' + I.chev + "</a>" +
         '<button class="p-row danger" data-reset><span id="reset-label">Bu cihazdaki tüm tercihlerimi sil</span></button>' +
       "</div></section>" +
-      '<p class="note">Hesap ve giriş henüz yok: tercihlerin, favorilerin ve kayıtların sadece bu cihazın tarayıcısında saklanır. Kampanya verileri ' + dataDate() + " tarihinde kontrol edildi.</p>" };
+      '<p class="note">Hesap ve giriş yok: tercihlerin, favorilerin ve kayıtların sadece bu cihazın tarayıcısında saklanır. Kampanya verileri ' + dataDate() + " tarihinde kontrol edildi.</p>" };
+  }
+
+  // --- Bilgi sayfaları ---
+  function scrInfo(page) {
+    const upd = "13 Aralık 2026";
+    const pages = {
+      hakkinda: ["Hakkımızda",
+        "<h3>İndirim Radarı nedir?</h3><p>Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmıyoruz; “Mağazaya git” seni mağazanın kendi sitesine götürür.</p>" +
+        "<h3>Veriler nereden geliyor?</h3><p>Kampanyalar markaların duyurularından, kampanya derleyen sitelerden, banka ve operatör kampanya sayfalarından ve haberlerden derlenir. Her kampanyanın altında kaynağı ve son kontrol tarihi yazar. Bitiş tarihi ya da koşulu çelişkili olan kayıtları listeye almayız.</p>" +
+        "<h3>Doğruluk</h3><p>Mağazalar kampanyaları önceden haber vermeden değiştirebilir ya da bitirebilir. Fiyat, stok ve koşullar için son söz mağazanındır; satın almadan önce mağazanın sitesinde ya da mağazada kontrol et.</p>" +
+        "<h3>Nasıl para kazanıyoruz?</h3><p>Bazı mağaza bağlantıları satış ortaklığı (affiliate) bağlantısı olabilir. Bu bağlantıdan alışveriş yaparsan mağaza bize küçük bir komisyon ödeyebilir; senin ödediğin fiyat değişmez. Hangi kampanyanın listeleneceğine ya da sıralamaya komisyon karar vermez.</p>" +
+        "<h3>Markalar</h3><p>Sitede geçen marka adları sahiplerine aittir. Markaların logolarını kullanmıyoruz; renkli kutulardaki harfler yalnızca ayırt etmeyi kolaylaştırmak içindir. İndirim Radarı listelenen markalarla resmi bir bağa sahip değildir.</p>" +
+        (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
+      gizlilik: ["Gizlilik ve çerezler",
+        "<p>Son güncelleme: " + upd + "</p>" +
+        "<h3>Kişisel veri istemiyoruz</h3><p>Sitede hesap ya da giriş yoktur. Adını, telefonunu, e-postanı ya da kart numaranı istemiyoruz.</p>" +
+        "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori mağazaların, kaydettiğin kampanyalar, takip ettiğin ürünler ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm tercihlerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
+        "<h3>Çerezler</h3><p>" + (SITE.ga4 ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
+        "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
+        "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” ya da “Kaynak” bağlantılarıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
+        "<h3>Takvim hatırlatmaları</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Hatırlatma senin takviminde tutulur; biz göremeyiz.</p>" +
+        (SITE.email ? '<h3>İletişim</h3><p><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
+      kosullar: ["Kullanım koşulları",
+        "<p>Son güncelleme: " + upd + "</p>" +
+        "<h3>Bilgilendirme amaçlıdır</h3><p>İndirim Radarı'ndaki kampanya bilgileri bilgilendirme amaçlıdır ve kamuya açık kaynaklardan derlenir. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" +
+        "<h3>Garanti yoktur</h3><p>Bilgilerin doğru ve güncel olması için özen gösteririz, ancak eksiksiz ya da hatasız olduğunu garanti etmeyiz. Kupon kodlarının çalışması, kampanyanın mağazanın tüm şubelerinde geçerli olması ya da ürünün stokta bulunması garanti edilmez.</p>" +
+        "<h3>Alışveriş mağaza ile yapılır</h3><p>Satın alma, iade, değişim ve teslimat dahil tüm işlemler ilgili mağaza ile senin aranda gerçekleşir. Bu işlemlerden doğan uyuşmazlıklarda taraf değiliz.</p>" +
+        "<h3>Değişiklikler</h3><p>Bu koşulları ve siteyi önceden haber vermeden güncelleyebiliriz. Güncel metin her zaman bu sayfadadır.</p>"]
+    };
+    const p = pages[page]; if (!p) return scrNotFound();
+    return { tab: "", html: appbarBack(p[0], "#/profil") + '<article class="legal">' + p[1] + "</article>" + footerLinks() };
   }
 
   function scrNotFound(msg) {
     return { tab: "", html: appbarBack("Bulunamadı", "#/") + empty("🤷", "Sayfa bulunamadı", msg || "Aradığın sayfa yok ya da kaldırılmış.", "#/", "Keşfet'e dön") };
   }
   const dataDate = () => { const d = window.DATA_UPDATED ? parseDay(window.DATA_UPDATED) : null; return d ? fDay(d) + " " + d.getFullYear() : "—"; };
+
+  /* ================= Hatırlatma (telefon takvimi) ================= */
+  const p2 = n => String(n).padStart(2, "0");
+  const icsLocal = (d, h, m) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "T" + p2(h) + p2(m) + "00";
+  const icsEsc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  function icsFor(c, r) {
+    const url = siteUrl() + "#/kampanya/" + c.key, n = new Date();
+    const stamp = n.getUTCFullYear() + p2(n.getUTCMonth() + 1) + p2(n.getUTCDate()) + "T" + p2(n.getUTCHours()) + p2(n.getUTCMinutes()) + p2(n.getUTCSeconds()) + "Z";
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Indirim Radari//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+      "UID:" + c.key + "-" + isoDay(r.date) + "@indirimradari", "DTSTAMP:" + stamp,
+      "DTSTART:" + icsLocal(r.date, r.hour, 0), "DTEND:" + icsLocal(r.date, r.hour, 30),
+      "SUMMARY:" + icsEsc(r.title + " · " + c.badge), "DESCRIPTION:" + icsEsc(c.title + "\n" + url), "URL:" + url,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(r.title), "TRIGGER:-PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  }
+  function gcalFor(c, r) {
+    const url = siteUrl() + "#/kampanya/" + c.key;
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(r.title + " · " + c.badge) +
+      "&dates=" + icsLocal(r.date, r.hour, 0) + "/" + icsLocal(r.date, r.hour, 30) + "&ctz=Europe/Istanbul&details=" + encodeURIComponent(c.title + "\n" + url);
+  }
+  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const inApp = () => /FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Line\/|Snapchat|Twitter/i.test(navigator.userAgent);
+  function downloadICS(c, r) {
+    const ics = icsFor(c, r), name = "indirim-" + c.brand + "-" + isoDay(r.date) + ".ics";
+    if (isIOS()) {   // iPhone: Safari takvim dosyasını doğrudan "Takvime ekle" ekranında açar
+      const a = document.createElement("a"); a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove(); return;
+    }
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  let lastFocus = null;
+  function openSheet(html) {
+    closeSheet(true);
+    lastFocus = document.activeElement;
+    const el = document.createElement("div");
+    el.className = "sheet-wrap"; el.id = "sheet";
+    el.innerHTML = '<div class="sheet-back" data-close-sheet></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="sheet-grab"></div>' + html + "</div>";
+    document.body.appendChild(el);
+    document.body.classList.add("sheet-open");
+    requestAnimationFrame(() => { el.classList.add("open"); const f = el.querySelector("button,a"); if (f) f.focus(); });
+  }
+  function closeSheet(instant) {
+    const el = document.getElementById("sheet"); if (!el) return;
+    document.body.classList.remove("sheet-open");
+    if (instant) el.remove(); else { el.classList.remove("open"); setTimeout(() => el.remove(), 200); }
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
+  }
+  function remindSheet(c) {
+    const r = remindInfo(c); if (!r) return;
+    openSheet('<h2 id="sheet-t">' + I.bell + esc(r.label) + "</h2><p>" + esc(c.b.name) + " · " + esc(c.badge) + "<br>Hatırlatma: <b>" + esc(r.when) + "</b></p>" +
+      '<a class="btn block" href="' + esc(gcalFor(c, r)) + '" target="_blank" rel="noopener" data-gcal="' + c.key + '">Google Takvim\'e ekle</a>' +
+      '<button class="btn block line" data-ics="' + c.key + '">' + (isIOS() ? "iPhone takvimine ekle" : "Telefon takvimine ekle (.ics)") + "</button>" +
+      (inApp() ? '<p class="sheet-warn">Instagram, TikTok gibi uygulamaların içindeki tarayıcıda telefon takvimi açılmayabilir. Google Takvim\'i kullan ya da sayfayı Safari/Chrome\'da aç.</p>' : "") +
+      '<button class="btn block ghost" data-close-sheet>Vazgeç</button><small>Hatırlatma senin takviminde tutulur; biz göremeyiz.</small>');
+  }
 
   /* ================= Yönlendirme, geri tuşu, kaydırma konumu ================= */
   const stack = [location.hash || "#/"];
@@ -471,29 +725,33 @@
   function parse(h) {
     const raw = (h || "#/").replace(/^#/, "") || "/";
     const [path, qs] = raw.split("?");
-    return { parts: path.split("/").filter(Boolean).map(decodeURIComponent), params: Object.fromEntries(new URLSearchParams(qs || "")) };
+    return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
+  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const { parts, params } = parse(location.hash);
     if (!onboarded && !parts.length) { history.replaceState(null, "", "#/hosgeldin"); return render(opts); }
-    let r;
+    let r, title = "";
     switch (parts[0]) {
       case undefined: r = scrHome(); break;
       case "hosgeldin": r = scrWelcome(welcomeStep); break;
       case "kategoriler": r = scrCategories(); break;
-      case "urun": r = scrProduct(parts[1], params); break;
+      case "urun": r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; break;
       case "magazalar": r = scrStores(); break;
-      case "marka": r = scrBrand(parts[1], params); break;
+      case "marka": r = scrBrand(parts[1], params); if (BRANDS[parts[1]]) title = BRANDS[parts[1]].name + " indirimleri ve kampanyaları"; break;
       case "sana-ozel": r = scrPerks(params); break;
       case "favoriler": r = scrFavs(params); break;
       case "ara": r = scrSearch(params); break;
       case "kampanyalar": r = scrAll(params); break;
-      case "kampanya": r = scrDeal(parts[1]); break;
+      case "takvim": r = scrCalendar(); break;
+      case "kampanya": r = scrDeal(parts[1]); if (BYKEY[parts[1]]) title = BYKEY[parts[1]].b.name + ": " + BYKEY[parts[1]].badge; break;
       case "profil": r = scrProfile(); break;
+      case "hakkinda": case "gizlilik": case "kosullar": r = scrInfo(parts[0]); break;
       default: r = scrNotFound();
     }
+    document.title = (title || TITLES[parts[0]] || "Giyim, ayakkabı ve takı indirimleri tek yerde") + " · İndirim Radarı";
     const app = document.getElementById("app");
     app.innerHTML = r.html;
     app.classList.toggle("no-tabbar", !!r.noTab);
@@ -504,11 +762,13 @@
     const nSaved = [...saved].filter(k => BYKEY[k] && BYKEY[k].st.kind !== "expired").length;
     fb.hidden = !nSaved; fb.textContent = nSaved;
     document.getElementById("toast").classList.toggle("high", !!r.noTab);
+    const cb = document.getElementById("consent"); if (cb) cb.classList.toggle("high", !!r.noTab);
     if (r.after) r.after();
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
   }
 
   window.addEventListener("hashchange", () => {
+    closeSheet(true);
     const h = location.hash || "#/";
     scrollPos[current] = window.scrollY;
     let back = false;
@@ -526,25 +786,45 @@
   function soft() { const y = window.scrollY; render({ scroll: y }); }  // aynı ekranı yenile, konumu koru
 
   /* ================= Etkileşimler ================= */
+  const SEL = "[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset],[data-watch],[data-remind],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out]";
   document.addEventListener("click", e => {
-    const t = e.target.closest("[data-back],[data-go],[data-step],[data-fav],[data-save],[data-copy],[data-share],[data-share-list],[data-perk],[data-tperk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-clear-gone],[data-reset]");
+    const t = e.target.closest(SEL);
     if (!t) return;
     const d = t.dataset;
+    if (d.out !== undefined) { track("outbound_click", { brand: d.out, campaign: d.ck || "" }); return; }   // bağlantı normal açılır
+    if (d.closeSheet !== undefined) { closeSheet(); return; }
+    if (d.gcal) { track("reminder_add", { method: "google", campaign: d.gcal }); toast("Google Takvim açılıyor…"); setTimeout(() => closeSheet(), 300); return; }
+    if (d.ics) { const c = BYKEY[d.ics], r = c && remindInfo(c); if (r) { downloadICS(c, r); track("reminder_add", { method: "ics", campaign: d.ics }); toast("Takvim dosyası hazırlandı"); } closeSheet(); return; }
+    if (d.remind) { const c = BYKEY[d.remind]; if (c) remindSheet(c); return; }
     if (d.back !== undefined) { goBack(d.back); return; }
     if (d.go) { location.hash = d.go; return; }
     if (d.step) { welcomeStep = Number(d.step); window.scrollTo(0, 0); soft(); return; }
+    if (d.consent) {
+      save("ir-consent", d.consent); const cb = document.getElementById("consent"); if (cb) cb.remove();
+      if (d.consent === "yes") loadAnalytics(); return;
+    }
+    if (d.hideHint !== undefined) { save("ir-hint", true); soft(); return; }
     if (d.fav) {
       e.preventDefault(); e.stopPropagation();
       const k = d.fav, on = !favs.has(k);
       on ? favs.add(k) : favs.delete(k); save("ir-fav", [...favs]);
+      track(on ? "favorite_store" : "unfavorite_store", { brand: k });
       toast(BRANDS[k].name + (on ? " favorilere eklendi" : " favorilerden çıkarıldı")); soft(); return;
+    }
+    if (d.watch) {
+      e.preventDefault(); e.stopPropagation();
+      const k = d.watch, on = !watch.has(k);
+      on ? watch.add(k) : watch.delete(k); save("ir-watch", [...watch]);
+      track(on ? "watch_product" : "unwatch_product", { product: k });
+      toast(PMAP[k].name + (on ? " takipte · Keşfet'te en üstte" : " takipten çıkarıldı")); soft(); return;
     }
     if (d.save) {
       const k = d.save, on = !saved.has(k);
       on ? saved.add(k) : saved.delete(k); save("ir-saved", [...saved]);
+      track(on ? "save_campaign" : "unsave_campaign", { campaign: k });
       toast(on ? "Kaydedildi · Favoriler'de" : "Kayıttan çıkarıldı"); soft(); return;
     }
-    if (d.copy) { copyText(d.copy, () => toast(d.copy + " kopyalandı")); return; }
+    if (d.copy) { copyText(d.copy, () => toast(d.copy + " kopyalandı")); track("copy_code", { code: d.copy }); return; }
     if (d.share) { shareDeal(BYKEY[d.share]); return; }
     if (d.shareList !== undefined) { shareList(); return; }
     if (d.perk) {
@@ -576,10 +856,15 @@
     if (d.reset !== undefined) {
       const lbl = document.getElementById("reset-label");
       if (!t.dataset.armed) { t.dataset.armed = "1"; lbl.textContent = "Emin misin? Silmek için tekrar dokun"; return; }
-      ["ir-fav","ir-saved","ir-gender","ir-perks","ir-onb","ir-recent"].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
-      favs = new Set(); saved = new Set(); gender = "all"; userPerks = new Set(); onboarded = false; recent = [];
+      LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+      favs = new Set(); saved = new Set(); watch = new Set(); gender = "all"; userPerks = new Set(); onboarded = false; recent = []; seen = null; trackSeen();
       stack.length = 0; location.replace("#/hosgeldin"); return;
     }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && document.getElementById("sheet")) { closeSheet(); return; }
+    if (e.key === "Enter" && e.target.id === "q") { e.preventDefault(); runSearch(true); e.target.blur(); }
   });
 
   document.addEventListener("change", e => {
@@ -600,7 +885,7 @@
     refresh();
     document.getElementById("results").innerHTML = searchResults(v);
     const cb = document.querySelector("[data-clear-q]"); if (cb) cb.hidden = !v;
-    if (commit && v.trim().length >= 2) { recent = [v.trim()].concat(recent.filter(r => norm(r) !== norm(v.trim()))).slice(0, 6); save("ir-recent", recent); }
+    if (commit && v.trim().length >= 2) { recent = [v.trim()].concat(recent.filter(r => norm(r) !== norm(v.trim()))).slice(0, 6); save("ir-recent", recent); track("search", { search_term: v.trim() }); }
   }
   document.addEventListener("input", e => {
     if (e.target.id === "q") { clearTimeout(qTimer); qTimer = setTimeout(() => runSearch(false), 180); }
@@ -611,9 +896,6 @@
       document.querySelectorAll("#store-list .group-title").forEach(g => g.hidden = !!v);
       document.getElementById("store-empty").hidden = shown > 0;
     }
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Enter" && e.target.id === "q") { e.preventDefault(); runSearch(true); e.target.blur(); }
   });
 
   /* ================= Paylaşma / kopyalama ================= */
@@ -630,24 +912,30 @@
   function shareDeal(c) {
     if (!c) return;
     const w = whenText(c).t;
+    track("share", { content_type: "campaign", item_id: c.key });
     share(c.b.name + " · " + c.badge, c.b.name + ": " + c.title + " (" + w + ")", siteUrl() + "#/kampanya/" + c.key);
   }
   function shareList() {
     const l = [...saved].map(k => BYKEY[k]).filter(c => c && c.st.kind !== "expired").sort(byEnd);
     if (!l.length) return;
     const text = "İndirim listem:\n" + l.map(c => "• " + c.b.name + " — " + c.badge + " — " + whenText(c).t).join("\n");
+    track("share", { content_type: "list" });
     share("İndirim listem", text, siteUrl());
   }
 
   let toastT;
-  function toast(m) { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2000); }
+  function toast(m) { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2200); }
 
   /* ================= Başlat ================= */
+  refresh();
+  trackSeen();
   render({ scroll: 0 });
-  // Geri sayımları dakikada bir güncelle (yazı yazarken ya da form açıkken dokunma)
+  consentBar();
+  // Geri sayımları dakikada bir güncelle (yazı yazarken, form ya da pencere açıkken dokunma)
   setInterval(() => {
     const a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "SELECT")) return;
+    if (document.getElementById("sheet")) return;
     if (/^#\/(hosgeldin|ara)/.test(location.hash)) return;
     soft();
   }, 60000);

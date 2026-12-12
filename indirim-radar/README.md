@@ -1,45 +1,41 @@
 # İndirim Radarı
 
-Giyim ve ayakkabı mağazalarının güncel kampanyalarını tek yerde gösteren, mobil öncelikli web uygulaması.
+Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek ekranda toplayan mobil öncelikli web uygulaması.
 Canlı: https://bahadirkus.github.io/indirim-radar/
 
 ## Ekranlar
-- **Karşılama (ilk açılış, 2 adım):** Kimin için (Kadın/Erkek/Çocuk/Hepsi) → kart/operatör/üyelik seçimi. İki adımda da "Geç" var.
-- **Alt menü (5 sekme):** Keşfet · Kategoriler · Mağazalar · Sana özel · Favoriler
-- **Keşfet:** arama, "Ne almak istiyorsun?" kutuları, sana özel / öğrenci girişleri, bitmek üzere olanlar, yaklaşan sezon indirimleri, en yüksek indirimler, mağazalar
-- **Kategori:** doğrudan o üründeki indirimler + mağazanın tamamında indirim yapanlar; zaman filtresi (Bugün biter / 7 gün / Yakında)
-- **Mağaza:** tüm kampanyalar, ürüne göre filtre, favori, mağazanın sitesine git
-- **Kampanya detayı:** geri sayım, kupon kodu kopyalama, nerede geçerli, kaynak; altta "Kaydet" ve "Mağazaya git"
-- **Favoriler:** kaydedilen kampanyalar (WhatsApp vb. ile listeyi paylaş) ve favori mağazalar
-- **Arama:** kategori, mağaza ve kampanyalarda; son ve popüler aramalar
-- **Profil:** kimin için, kartlar/üyelikler, tercihleri sıfırla
+- **Karşılama** (2 adım, ikisinde de "Geç"): kimin için + kart/operatör/üyelik seçimi
+- **Keşfet**: takip ettiğin ürünler, kategori kutuları, yeni eklenenler, bitmek üzere olanlar, sezon indirimleri, en yüksek indirimler
+- **Kategoriler**: 6 grup, 23 ürün (Giyim · Ayakkabı & çanta · İç giyim & ev · Spor · Takı & aksesuar · Güzellik)
+- **Mağazalar** (54), **Sana özel** (Bonus, World, Axess, Maximum, QNB, Masterpass, Turkcell, Türk Telekom, Vodafone, Hopi, Zubizu, öğrenci, öğretmen)
+- **Favoriler**: Kampanyalar · Mağazalar · Ürünler (takip)
+- **İndirim takvimi**: 30 gün; başlayan indirimler, favori mağazaların bitişleri, günlük bitiş özetleri
+- **Kampanya detayı**: geri sayım, kupon kopyalama, telefon takvimine hatırlatma, paylaş, mağazaya git
+- **Hakkımızda · Gizlilik · Kullanım koşulları**
 
-## Tasarım kuralları (araştırmaya dayalı)
-- Ana gezinme altta, en fazla 5 sekme, ikon + yazı (başparmak erişimi; Hoober 2013, NN/g)
-- Dokunulan her öğe en az 44px, ana düğmeler 48–52px (Apple HIG 44pt, Material 48dp ≈ 9 mm)
-- Gövde ve form yazısı 16px (iOS'ta otomatik yakınlaşma olmaz)
-- Tanıtım ekranı yok; sadece kişiselleştirme soruları, atlanabilir (NN/g onboarding araştırması)
-- Ayrıntılar detay ekranında (aşamalı gösterim); listelerde marka, indirim, başlık, kalan süre
-- Ana ekrana eklenebilir (manifest + ikonlar)
+## Kullanıcıyı geri getiren özellikler
+- **Ürün takibi**: kategori sayfasında "Takip et" → Keşfet'te en üstte, yeni kampanya sayısıyla
+- **Son ziyaretten beri yeni**: veriye yeni giren kampanyalar 3 gün "Yeni" etiketi alır (ilk açılışta hiçbir şey yeni sayılmaz)
+- **Hatırlatma**: Google Takvim bağlantısı veya .ics dosyası (iPhone'da data: bağlantısı). Sunucu gerektirmez.
 
-## Dosyalar
-```
-index.html               uygulama kabuğu + alt menü
-manifest.webmanifest     ana ekrana ekleme
-assets/style.css         mobil öncelikli tasarım
-assets/app.js            ekranlar, yönlendirme, geri tuşu, kaydırma konumu
-assets/*.png             uygulama ikonları
-data/campaigns.js        PRODUCTS, PERK_GROUPS, BRANDS, CAMPAIGNS
-```
+## Ayarlar (`data/campaigns.js` → `window.SITE`)
+- `email`: doldurulunca Hakkımızda'da İletişim ve kampanya detayında "Hata bildir" görünür
+- `ga4`: Google Analytics 4 kimliği (G-XXXX). Doldurulunca çerez onay çubuğu çıkar; GA yalnızca izinle yüklenir.
+  Ölçülen olaylar: `outbound_click` (mağazaya git), `save_campaign`, `favorite_store`, `watch_product`, `reminder_add`, `search`, `share`, `copy_code`
+- Marka satırına `aff:"https://..."` eklenirse "Mağazaya git" satış ortaklığı linkini açar (`rel="sponsored"`).
 
 ## Veri kuralları
-- Her kampanyada son gün (`end`) var; süresi geçen otomatik gizlenir. Turkcell kampanyalarında operatör bitiş tarihi yayınlamıyor (`end:null`, ekranda belirtiliyor).
-- Bitiş tarihi veya koşulu kaynakta çelişkili olan kayıt eklenmez.
-- `perk` alanı olan kampanya (kart/operatör/üyelik/öğrenci) genel listelerde sadece o grubu seçen kullanıcıya görünür.
-- Tercihler, favoriler ve kayıtlar sadece tarayıcıda (localStorage) saklanır; sunucu tarafı hesap yok.
+- Bitiş tarihi ya da koşulu çelişkili kayıt eklenmez. Bitiş tarihi açıklanmayanlar "Bitiş tarihi açıklanmamış" diye gösterilir (Turkcell, Pandora).
+- Her mağazada `checked` tarihi; 4 günden eskiyse mağaza sayfasında uyarı çıkar.
+- Sezon indirimleri `start` ile girilir; başladıktan sonra "İndirim başladı" görünür.
+- Kampanya anahtarı = marka + başlık özeti. Başlık değişirse kampanya "Yeni" sayılır.
 
 ## Kampanya eklemek
+`data/campaigns.js` içinde `window.CAMPAIGNS` dizisine:
 ```js
-{ brand:"koton", title:"Montlarda %40 indirim", badge:"%40", pct:40,
-  type:"indirim", gen:["kadin","erkek"], prod:["mont"], channel:"her_ikisi", end:"2026-12-31" }
+{ brand:"koton", title:"…", badge:"%30", pct:30, type:"indirim", gen:["kadin","erkek"], prod:["mont"], channel:"online", end:"2026-12-31" }
 ```
+Sonra `window.DATA_UPDATED` ve markanın `checked` tarihini güncelle, `index.html` içindeki `?v=` numarasını artır.
+
+## Dosyalar
+`index.html` · `assets/app.js` · `assets/style.css` · `data/campaigns.js` · `manifest.webmanifest` · `assets/icon-*.png`
