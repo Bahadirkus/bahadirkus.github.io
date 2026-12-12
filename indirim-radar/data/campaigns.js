@@ -30,13 +30,12 @@ window.PRODUCTS = [
   { k:"bot",      name:"Bot & çizme",      icon:"🥾" },
   { k:"gomlek",   name:"Gömlek",           icon:"👔" },
   { k:"triko",    name:"Triko & kazak",    icon:"🧶" },
-  { k:"pantolon", name:"Pantolon",         icon:"👖" },
-  { k:"jean",     name:"Jean",             icon:"🩳" },
-  { k:"sweat",    name:"Sweatshirt",       icon:"🧢" },
+  { k:"pantolon", name:"Pantolon & jean",  icon:"👖" },
+  { k:"sweat",    name:"Sweatshirt",       icon:"🎽" },
   { k:"tisort",   name:"Tişört & polo",    icon:"👕" },
   { k:"elbise",   name:"Elbise & etek",    icon:"👗" },
   { k:"bluz",     name:"Bluz",             icon:"👚" },
-  { k:"ceket",    name:"Ceket & deri ceket", icon:"🧥" },
+  { k:"ceket",    name:"Ceket & deri ceket", icon:"🥼" },
   { k:"takim",    name:"Takım elbise",     icon:"🤵" },
   { k:"canta",    name:"Çanta",            icon:"👜" },
   { k:"aksesuar", name:"Aksesuar & kemer", icon:"🕶️" },
@@ -238,8 +237,8 @@ window.CAMPAIGNS = [
   /* ===== LTB ===== */
   { brand:"ltb", title:"Serisonu Outlet'te %50–72 indirim (1.100+ ürün)", badge:"%72'ye varan", pct:72, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
   { brand:"ltb", title:"Son İndirim sayfasında %50–70 indirim (627 ürün)", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
-  { brand:"ltb", title:"Online Exclusive baggy ve skinny jeanlerde %25–45 indirim", badge:"%45'e varan", pct:45, type:"indirim", gen:KE, prod:["jean"], channel:"online", end:"2026-12-22" },
-  { brand:"ltb", title:"Jean gruplarında %25 indirim (outlet hariç)", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["jean"], channel:"belirsiz", end:"2026-12-31" },
+  { brand:"ltb", title:"Online Exclusive baggy ve skinny jeanlerde %25–45 indirim", badge:"%45'e varan", pct:45, type:"indirim", gen:KE, prod:["pantolon"], channel:"online", end:"2026-12-22" },
+  { brand:"ltb", title:"Jean gruplarında %25 indirim (outlet hariç)", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["pantolon"], channel:"belirsiz", end:"2026-12-31" },
   { brand:"ltb", title:"Yeni sezon ürünlerinde net %30 indirim", badge:"%30", pct:30, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
   { brand:"ltb", title:"Kadın ürünlerinde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
 
@@ -275,7 +274,7 @@ window.CAMPAIGNS = [
   { brand:"mudo", title:"Sonbahar-Kış aksesuarlarında 3 al 2 öde", badge:"3 al 2 öde", pct:33, type:"indirim", gen:KE, prod:["aksesuar"], channel:"belirsiz", end:"2027-01-01" },
 
   /* ===== Trendyol Milla ===== */
-  { brand:"milla", title:"Jean pantolonlarda %25'e varan indirim", badge:"%25'e varan", pct:25, type:"indirim", gen:K, prod:["jean"], channel:"online", end:"2026-12-22" },
+  { brand:"milla", title:"Jean pantolonlarda %25'e varan indirim", badge:"%25'e varan", pct:25, type:"indirim", gen:K, prod:["pantolon"], channel:"online", end:"2026-12-22" },
   { brand:"milla", title:"Bluz ve gömleklerde %15'e varan indirim", badge:"%15'e varan", pct:15, type:"indirim", gen:K, prod:["bluz","gomlek"], channel:"belirsiz", end:"2026-12-22" },
   { brand:"milla", title:"Tesettür (Modest) giyimde %15'e varan indirim", badge:"%15'e varan", pct:15, type:"indirim", gen:K, prod:["tesettur"], channel:"belirsiz", end:"2026-12-22" },
   { brand:"milla", title:"Erkek giyimde (Man) %20'ye varan indirim", badge:"%20'ye varan", pct:20, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-22" },

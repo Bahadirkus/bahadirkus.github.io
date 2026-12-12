@@ -3,51 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>İndirim Radarı — Ne almak istiyorsan, indirimde olduğu mağazayı gör</title>
-  <meta name="description" content="Mont, ayakkabı, gömlek, jean… Ne almak istiyorsan hangi mağazada indirimde olduğunu, ne zaman bittiğini tek ekranda gör.">
-  <meta name="theme-color" content="#e11d48">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>İndirim Radarı — Giyim indirimleri tek yerde</title>
+  <meta name="description" content="44 giyim ve ayakkabı mağazasının güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu ve ne zaman bittiğini gör.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="İndirim Radarı">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e11d48'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3E%25%3C/text%3E%3C/svg%3E">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="logo" href="#/" aria-label="Ana sayfa">
-        <span class="logo-mark">%</span>
-        <span class="logo-text">İndirim<b>Radarı</b></span>
-      </a>
-      <nav class="topnav" aria-label="Ana menü">
-        <a href="#/" data-nav="home">Keşfet</a>
-        <a href="#/urunler" data-nav="urunler">Ürünler</a>
-        <a href="#/magazalar" data-nav="magazalar">Mağazalar</a>
-        <a href="#/kampanyalar" data-nav="kampanyalar">Tüm kampanyalar</a>
-        <a href="#/sana-ozel" data-nav="sana-ozel">Sana özel</a>
-      </nav>
-      <form class="search" id="search-form" role="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
-        <input id="q" type="search" placeholder="Mont, bot, Koton, %50…" autocomplete="off" enterkeyhint="search">
-      </form>
-      <button class="profile-btn" data-profile aria-label="Profilim"><span>👤</span><b>Profilim</b></button>
-    </div>
-  </header>
+  <div id="app" class="app"></div>
 
-  <main id="app" class="app"></main>
-
-  <footer class="footer">
-    <div class="wrap">
-      <p><b>İndirim Radarı</b> · Kampanyalar markaların kendi sayfalarında görülen bilgilerden derlenir. Koşullar ve stok markanın sitesinde geçerlidir. Her kartta son kontrol tarihi ve kaynak bağlantısı bulunur. <span id="updated"></span></p>
-    </div>
-  </footer>
-
-  <nav class="tabbar" aria-label="Alt menü">
-    <a href="#/" data-nav="home"><span>⌂</span>Keşfet</a>
-    <a href="#/urunler" data-nav="urunler"><span>▦</span>Ürünler</a>
-    <a href="#/magazalar" data-nav="magazalar"><span>◉</span>Mağazalar</a>
-    <a href="#/kampanyalar" data-nav="kampanyalar"><span>%</span>Kampanyalar</a>
-    <a href="#/sana-ozel" data-nav="sana-ozel"><span>💳</span>Sana özel</a>
+  <nav class="tabbar" id="tabbar" aria-label="Ana menü">
+    <a href="#/" data-tab="kesfet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg><span>Keşfet</span></a>
+    <a href="#/kategoriler" data-tab="kategoriler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Kategoriler</span></a>
+    <a href="#/magazalar" data-tab="magazalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5zM5 9v11h14V9M9 20v-6h6v6"/></svg><span>Mağazalar</span></a>
+    <a href="#/sana-ozel" data-tab="sana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>Sana özel</span></a>
+    <a href="#/favoriler" data-tab="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Favoriler</span><i class="tab-badge" id="fav-badge" hidden></i></a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
