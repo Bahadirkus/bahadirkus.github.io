@@ -189,10 +189,6 @@
     $('avatar').src = p.image || '';
     $('loc').textContent = p.location || '';
     const links = [
-      s.linkedin && ['LinkedIn', s.linkedin],
-      s.website && ['Gombo Group', s.website],
-      s.github && ['GitHub', s.github],
-      s.youtube && ['YouTube', s.youtube],
       p.email && [p.email, 'mailto:' + p.email]
     ].filter(Boolean);
     $('links').innerHTML = links.map(([label, url]) => {
