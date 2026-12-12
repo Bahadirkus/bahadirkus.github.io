@@ -148,6 +148,38 @@
   const catBrands = k => brandsOf(specificFor(k).concat(generalFor(k))).length;  // + tüm ürünlerinde indirim yapanlar
   const newIn = list => list.filter(isNew).length;
 
+  /* ================= Haftanın akıllı alışverişleri ================= */
+  const TACTICS_RAW = window.TACTICS || [];
+  const tl = n => Math.round(n).toLocaleString("tr-TR") + " TL";
+  function tacticsAll() {
+    return TACTICS_RAW.map(t => {
+      const steps = t.steps.map(x => Object.assign({}, x, { c: BYKEY[keyOf({ brand: x.b, title: x.t })] }));
+      if (steps.some(x => !x.c || !isLive(x.c))) return null;            // biri bittiyse taktik yok
+      if (gender !== "all" && !t.gen.includes(gender)) return null;
+      const k = t.calc; let price = k.base; const lines = [{ l: "Etiket fiyatı", v: price }];
+      k.pct.forEach((pc, i) => { price *= 1 - pc / 100; lines.push({ l: (i ? "Sepette ek %" : "İndirim %") + pc + (i ? "" : " (en fazla)"), v: price }); });
+      if (k.tl && price >= k.tl.min) { price -= k.tl.off; lines.push({ l: "Ek " + tl(k.tl.off) + " indirim", v: price }); }
+      const pctOnly = 1 - k.pct.reduce((m, pc) => m * (1 - pc / 100), 1);
+      const ends = steps.filter(x => x.c.st.kind === "active").map(x => x.c.st);
+      const soonest = ends.sort((a, b2) => a.msLeft - b2.msLeft)[0] || null;
+      return Object.assign({}, t, { steps, lines, price, total: 1 - price / k.base, pctOnly, soonest, code: (steps.find(x => x.c.code) || {}).c ? steps.find(x => x.c.code).c.code : "", b: BRANDS[t.brand], first: steps[0].c });
+    }).filter(Boolean).sort((a, b2) => (b2.pctOnly - a.pctOnly) || (b2.total - a.total));
+  }
+  function topTactics() { const seenB = new Set(); return tacticsAll().filter(t => seenB.has(t.brand) ? false : seenB.add(t.brand)).slice(0, 3); }
+  const pctTxt = t => "En fazla %" + Math.round(t.total * 100);
+  function tacticWhen(t) {
+    const s = t.soonest; if (!s) return { t: "Bitiş tarihi açıklanmamış", cls: "" };
+    if (s.daysLeft === 0) return { t: "Bugün bitiyor", cls: "hot" };
+    if (s.daysLeft === 1) return { t: "Yarın bitiyor", cls: "hot" };
+    return { t: s.daysLeft + " gün geçerli · son gün " + fDay(s.endDate), cls: s.daysLeft <= 3 ? "soon" : "" };
+  }
+  function tacticCard(t) {
+    const w = tacticWhen(t);
+    return '<a class="dcard tcard" href="#/taktik/' + t.id + '"><span class="top"><span class="logo sm" style="background:' + t.b.color + '">' + esc(mono(t.brand)) + '</span><span class="nm">' + esc(t.b.name) + "</span>" +
+      (t.code ? '<span class="tag code">Kod</span>' : "") + '</span><span class="bd">' + pctTxt(t) + '</span><span class="tt">' + esc(t.short) + "</span>" +
+      '<span class="t-ex">' + tl(t.calc.base) + " → <b>" + tl(t.price) + '</b></span><span class="d-when ' + w.cls + '">' + w.t + "</span></a>";
+  }
+
   /* ================= Ölçüm (Google Analytics yalnızca izinle) ================= */
   function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
   function loadAnalytics() {
@@ -311,6 +343,7 @@
     const pc = perkCount();
     const favNew = fresh.filter(c => favs.has(c.brand)).length;
     const watchList = [...watch].filter(k => PMAP[k]);
+    const tactics = topTactics();
     const tiles = HOME_TILES.map(k => PMAP[k]).filter(Boolean).map(p => tile(p)).join("") +
       '<a class="tile more" href="#/kategoriler"><span class="ic">▦</span><span class="nm">Tümü</span><span class="ct">' + PRODUCTS.length + " kategori</span></a>";
     const quick = '<div class="chips quick">' +
@@ -342,6 +375,7 @@
       quick +
       (watchList.length ? '<section class="section" style="margin-top:12px">' + secHead("Takip ettiklerin", "Her açışta önce bunlar", "#/favoriler?s=urun", "Düzenle") + '<div class="list">' + watchList.map(watchRow).join("") + "</div></section>" : "") +
       '<section class="section" style="margin-top:' + (watchList.length ? "26px" : "6px") + '"><div class="tiles">' + tiles + "</div></section>" +
+      (tactics.length ? '<section class="section">' + secHead("Haftanın akıllı alışverişleri", "Birlikte geçerli kampanyalarla en düşük fiyat", "#/taktikler", "Nasıl?") + '<div class="rail">' + tactics.map(tacticCard).join("") + "</div></section>" : "") +
       (!watchList.length && !load("ir-hint", false) ? '<div class="hint"><span class="b-ic">🔔</span><span class="b-tx"><b>Aradığın ürünü takip et</b><span>Bir kategoriyi açıp “Takip et”e dokun; her girişte en üstte, yenileriyle birlikte görünsün.</span></span><button class="hint-x" data-hide-hint aria-label="İpucunu kapat">×</button></div>' : "") +
       '<section class="section">' +
         '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>' + (userPerks.size ? pc + " kampanya sana özel" : "Kartına ve operatörüne özel") + "</b><span>" + (userPerks.size ? "Seçtiğin kart ve üyeliklerle geçenler" : "Bonus, World, Turkcell, Hopi… Seç, sana geçenleri gör") + "</span></span>" + I.chev + "</a>" +
@@ -543,11 +577,44 @@
     const codes = ITEMS.filter(c => c.code && isLive(c) && genOK(c)).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
     const welcome = ITEMS.filter(c => !c.code && isLive(c) && vis(c) && (c.type === "kupon" || WELCOME_RE.test(c.title))).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
     return { tab: "kuponlar", html: appbarRoot("Kuponlar") +
+      (topTactics().length ? '<div class="section" style="margin-top:14px"><a class="banner" href="#/taktikler"><span class="b-ic">🧠</span><span class="b-tx"><b>Kodu indirimle birleştir</b><span>Haftanın ' + topTactics().length + " akıllı alışverişi: birlikte geçerli kampanyalar</span></span>" + I.chev + "</a></div>" : "") +
       '<p class="count" style="padding-top:14px"><b>' + codes.length + "</b> kupon kodu · " + brandsOf(codes).length + " mağaza. Kodu kopyala, mağazanın sepetindeki “indirim kodu” alanına yapıştır.</p>" +
       '<section class="section" style="margin-top:6px">' + secHead("Kod ile indirim", "Bitişi en yakın olan önce · favori mağazaların en üstte") +
         (codes.length ? '<div class="coupons">' + codes.map(couponCard).join("") + "</div>" : empty("🏷️", "Şu an geçerli kod yok", "Yeni kod geldiğinde burada görünecek.")) + "</section>" +
       (welcome.length ? '<section class="section">' + secHead("Yeni üyeye ve uygulamaya özel", "Kod gerekmez; üye olunca ya da uygulamada otomatik uygulanır") + list(welcome) + "</section>" : "") +
       '<p class="note">Türkiye\'de mağazaların çoğu indirimi kod istemeden sepette otomatik uygular; bu yüzden kod sayısı sınırlıdır. Kodlar mağaza duyurularından ve kampanya derleyen sitelerden alınır; kullanım koşulu ve alt limit mağazaya göre değişir.</p>' };
+  }
+
+  // --- Haftanın akıllı alışverişleri ---
+  function scrTactics() {
+    const l = topTactics(), t0 = CTX.t0, t6 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + 6);
+    return { tab: "kesfet", html: appbarBack("Akıllı alışverişler", "#/") +
+      '<div class="hello"><h2>Haftanın <span>akıllı alışverişleri</span></h2><p>' + fDay(t0) + " – " + fDay(t6) + " · " + (gender !== "all" ? GENDER_LABEL[gender] + " için" : "herkes için") + "</p></div>" +
+      (l.length ? '<div class="coupons" style="margin-top:14px">' + l.map(t => {
+        const w = tacticWhen(t);
+        return '<a class="coupon tlist" href="#/taktik/' + t.id + '"><span class="cp-top"><span class="logo sm" style="background:' + t.b.color + '">' + esc(mono(t.brand)) + '</span><span class="cp-nm">' + esc(t.b.name) + '</span><span class="cp-bd">' + pctTxt(t) + "</span></span>" +
+          '<span class="cp-tt"><b>' + esc(t.title) + "</b><br>" + t.steps.length + " adım" + (t.code ? " · kod: " + esc(t.code) : " · kod gerekmez") + '</span><span class="t-ex">' + tl(t.calc.base) + " etiketli sepette ödeyeceğin: <b>" + tl(t.price) + '</b></span><span class="d-when ' + w.cls + '">' + w.t + "</span></a>";
+      }).join("") + "</div>" : empty("🧠", "Bu hafta uygun taktik yok", "Birlikte geçerli olduğu kaynakta yazan kampanya bulunca burada göstereceğiz.")) +
+      '<div class="why" style="margin-top:18px"><b>Nasıl seçiyoruz?</b>Yalnızca kaynağında birlikte geçerli olduğu açıkça yazan kampanyaları birleştiriyoruz (“ek indirim”, “tüm indirimlere ek” gibi). Birlikte kullanılıp kullanılamadığı belli olmayan kampanyaları asla birleştirmiyoruz. İçindeki bir kampanya bittiğinde taktik listeden kalkar. Sıralama en yüksek toplam indirime göredir; her mağazadan en fazla bir öneri.</div>' +
+      '<p class="note">Hesaplar örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler.</p>' };
+  }
+  function scrTactic(id) {
+    const t = tacticsAll().find(x => x.id === id);
+    if (!t) return scrNotFound("Bu öneri artık geçerli değil; içindeki kampanyalardan biri bitmiş olabilir.");
+    const w = tacticWhen(t), aff = t.b.aff;
+    track("tactic_view", { id: t.id });
+    return { noTab: true, html: appbarBack("Akıllı alışveriş", "#/taktikler") +
+      '<div class="dt"><a class="dt-head" href="#/marka/' + t.brand + '"><span class="logo lg" style="background:' + t.b.color + '">' + esc(mono(t.brand)) + '</span><span><span class="h-nm">' + esc(t.b.name) + '</span><br><span class="h-sub">' + t.steps.length + " adımlık taktik</span></span></a>" +
+      '<div class="dt-badge">' + pctTxt(t) + '</div><h2 class="dt-title">' + esc(t.title) + "</h2></div>" +
+      '<div class="calc"><div class="calc-h">Örnek hesap</div>' + t.lines.map((x, i) => '<div class="calc-row' + (i === t.lines.length - 1 ? " fin" : "") + '"><span>' + esc(i === t.lines.length - 1 ? x.l + " → ödeyeceğin" : x.l) + "</span><b>" + tl(x.v) + "</b></div>").join("") + "</div>" +
+      '<section class="section">' + secHead("Nasıl yapılır?", w.t) + '<ol class="steps">' + t.steps.map((x, i) =>
+        '<li class="step"><span class="step-n">' + (i + 1) + '</span><div class="step-b"><p>' + esc(x.do) + "</p>" +
+        (x.c.code ? '<div class="cp-code"><code>' + esc(x.c.code) + '</code><button class="copy-btn" data-copy="' + esc(x.c.code) + '">Kopyala</button></div>' : "") +
+        '<a class="step-c" href="#/kampanya/' + x.c.key + '">' + esc(x.c.badge) + " · " + esc(x.c.title) + " · " + whenText(x.c).t + "</a></div></li>").join("") + "</ol></section>" +
+      '<div class="why"><b>✓ Neden birlikte geçerli?</b>' + esc(t.why) + "</div>" +
+      '<p class="note">' + esc(t.warn) + " Hesap örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler. Kampanyalar mağaza tarafından değiştirilebilir.</p>" +
+      '<div class="actionbar"><div class="actionbar-in">' + (t.code ? '<button class="btn line" data-copy="' + esc(t.code) + '">Kodu kopyala</button>' : "") +
+      '<a class="btn accent" href="' + esc(outUrl(t.first)) + '" target="_blank" rel="' + relOut(aff) + '"' + (t.code ? ' data-copygo="' + esc(t.code) + '"' : "") + ' data-out="' + t.brand + '" data-ck="' + t.id + '">Mağazaya git ' + I.ext + "</a></div></div>" };
   }
 
   // --- Tüm kampanyalar (ve "şu gün bitenler") ---
@@ -775,7 +842,7 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", taktikler:"Haftanın akıllı alışverişleri", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const { parts, params } = parse(location.hash);
@@ -788,6 +855,8 @@
       case "urun": r = scrProduct(parts[1], params); if (PMAP[parts[1]]) title = PMAP[parts[1]].name + " indirimleri"; break;
       case "magazalar": r = scrStores(params); break;
       case "kuponlar": r = scrCoupons(); break;
+      case "taktikler": r = scrTactics(); break;
+      case "taktik": r = scrTactic(parts[1]); break;
       case "marka": r = scrBrand(parts[1], params); if (BRANDS[parts[1]]) title = BRANDS[parts[1]].name + " indirimleri ve kampanyaları"; break;
       case "sana-ozel": r = scrPerks(params); break;
       case "favoriler": r = scrFavs(params); break;

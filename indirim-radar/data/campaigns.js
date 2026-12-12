@@ -563,3 +563,50 @@ window.CAMPAIGNS = [
   { brand:"oysho",   title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
   { brand:"vs",      title:"Kış indirimi — online 7 Ocak, mağazalarda 8 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-07", end:null }
 ];
+
+/* ===================== HAFTANIN AKILLI ALIŞVERİŞLERİ =====================
+   Kural: Sadece kaynakta birlikte geçerli olduğu AÇIKÇA yazan kampanyalar birleştirilir
+   ("ek indirim", "tüm indirimlere ek", "indirimli/promosyonlu ürünlerde ek", tek kampanyada "%X + Y TL").
+   steps[].b + steps[].t → CAMPAIGNS içindeki marka + başlık (birebir). Biri biterse taktik otomatik gizlenir.
+   calc: base etiket fiyatı → pct sırayla uygulanır → tl.off, sepet tl.min ve üzerindeyse düşülür. */
+window.TACTICS = [
+  { id:"altinyildiz-festival", brand:"altinyildiz", gen:["erkek"],
+    title:"Festival indirimi + yeni yıl sepet fırsatı", short:"%60'a varan, üstüne sepette ek %50'ye varan",
+    steps:[ { b:"altinyildiz", t:"Festival indirimi: %60'a varan indirim", do:"Festival indirimindeki ürünleri seç." },
+            { b:"altinyildiz", t:"Yeni yıl sepet fırsatı: %50'ye varan ek indirim", do:"Ek indirim sepette kendiliğinden düşer, kod gerekmez." } ],
+    calc:{ base:1000, pct:[60,50] },
+    why:"Yeni yıl sepet fırsatı kaynakta “ek indirim” olarak geçiyor; indirimli fiyatın üzerine uygulanıyor.",
+    warn:"İki oran da “varan” olduğu için hesap en iyi durumdur; ek indirim oranı ürüne göre değişir." },
+  { id:"aker-ozel-fiyat", brand:"aker", gen:["kadin"],
+    title:"Özel Fiyatlar: %70 indirimli ürüne sepette ek %30", short:"%70 indirimli ürün, sepette ek %30",
+    steps:[ { b:"aker", t:"%70 indirimli ürünlerde sepette ek %30 indirim", do:"“Özel Fiyatlar” bölümündeki %70 indirimli ürünleri sepete ekle; ek %30 sepette düşer." } ],
+    calc:{ base:1000, pct:[70,30] },
+    why:"Tek kampanya: %70 indirimli ürünlere sepette ek %30 uygulanıyor.",
+    warn:"Yalnızca %70 indirim etiketli ürünlerde geçerli; stok sınırlı olabilir." },
+  { id:"boyner-ek200", brand:"boyner", gen:["kadin","erkek","cocuk"],
+    title:"Yılın olayı indirimi + BOYNERDEN200", short:"%75'e varan, üstüne kodla ek 200 TL",
+    steps:[ { b:"boyner", t:"Yılın olayı indirimi: sepette %75'e varan indirim", do:"İndirimdeki ürünleri seç; ürün sayfasında satıcının “Boyner” olduğunu kontrol et." },
+            { b:"boyner", t:"Boyner satıcılı ürünlerde tüm indirimlere ek 200 TL indirim", do:"Sepette BOYNERDEN200 kodunu gir." } ],
+    calc:{ base:2000, pct:[75], tl:{ off:200, min:0 } },
+    why:"BOYNERDEN200 kaynakta “tüm indirimlere ek” olarak geçiyor.",
+    warn:"Ek 200 TL yalnızca satıcısı Boyner olan ürünlerde geçerli; pazaryeri satıcılarının ürünleri hariç." },
+  { id:"mango-extra10", brand:"mango", gen:["kadin"],
+    title:"İndirim bölümü + EXTRA10", short:"%70'e varan, üstüne kodla ek %10",
+    steps:[ { b:"mango", t:"Kadın indirim bölümünde %70'e varan indirim (elbise, pantolon, üst giyim, ayakkabı, çanta)", do:"Kadın indirim bölümünden ürünlerini seç." },
+            { b:"mango", t:"Promosyonlu ürünlerde ek %10 indirim", do:"Sepette EXTRA10 kodunu gir." } ],
+    calc:{ base:1000, pct:[70,10] },
+    why:"EXTRA10 kodu kaynakta promosyonlu (indirimli) ürünlerde “ek %10” olarak geçiyor; indirimli fiyatın üzerine uygulanıyor.",
+    warn:"Kod sepette düşmezse o ürün kampanya kapsamında değildir." },
+  { id:"boyner-defacto300", brand:"boyner", gen:["kadin","erkek","cocuk"],
+    title:"Boyner'de DeFacto: %70'e varan + 300 TL kupon", short:"%70'e varan, 900 TL üstüne kodla 300 TL",
+    steps:[ { b:"boyner", t:"DeFacto ürünlerinde %70'e varan indirim + 900 TL ve üzeri sepete 300 TL kupon", do:"Boyner'deki DeFacto ürünlerinden en az 900 TL'lik sepet yap, sepette DEFACTO300 kodunu gir." } ],
+    calc:{ base:3000, pct:[70], tl:{ off:300, min:900 } },
+    why:"Tek kampanya: indirim ve 300 TL kupon birlikte sunuluyor.",
+    warn:"900 TL alt limit indirimli sepet tutarına göredir." },
+  { id:"pierre-50-1000", brand:"pierre", gen:["kadin","erkek"],
+    title:"Net %50 + 7.500 TL'ye 1.000 TL", short:"Seçili ürünlerde net %50, 7.500 TL üstüne 1.000 TL",
+    steps:[ { b:"pierre", t:"Seçili ürünlerde net %50 + 7.500 TL ve üzerine 1.000 TL indirim", do:"Net %50 indirimli ürünlerle sepeti 7.500 TL'nin üzerine çıkar; 1.000 TL sepette düşer." } ],
+    calc:{ base:15000, pct:[50], tl:{ off:1000, min:7500 } },
+    why:"Tek kampanya: net %50 ve 7.500 TL üstüne 1.000 TL birlikte sunuluyor.",
+    warn:"1.000 TL için indirimli sepet 7.500 TL ve üzeri olmalı." }
+];

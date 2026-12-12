@@ -413,3 +413,23 @@ body.sheet-open{overflow:hidden}
 .cp-code code{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:800;letter-spacing:.08em;overflow-wrap:anywhere}
 .cp-when{font-size:13px}
 @media (min-width:600px){.coupons{grid-template-columns:1fr 1fr}}
+
+/* ===== Akıllı alışveriş ===== */
+.tcard .t-ex,.tlist .t-ex{font-size:14px;color:var(--ink-2)}
+.tcard .t-ex b,.tlist .t-ex b{color:var(--ok);font-size:15px}
+.tlist .cp-tt b{color:var(--ink)}
+.calc{margin:18px 16px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 16px}
+.calc-h{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 0 4px}
+.calc-row{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:40px;font-size:15px;color:var(--ink-2)}
+.calc-row + .calc-row{border-top:1px dashed var(--line)}
+.calc-row b{color:var(--ink);white-space:nowrap}
+.calc-row.fin{font-weight:700;color:var(--ink)}
+.calc-row.fin b{color:var(--ok);font-size:20px}
+.steps{list-style:none;margin:0 16px;padding:0;display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.step-n{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.step-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.step-b p{margin:4px 0 0;font-size:15.5px;font-weight:600;line-height:1.4}
+.step-c{display:flex;align-items:center;min-height:44px;font-size:13.5px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;line-height:1.35}
+.why{margin:14px 16px 0;background:var(--ok-soft);border:1px solid #bbf7d0;border-radius:var(--r);padding:12px 14px;font-size:14.5px;color:#14532d;line-height:1.5}
+.why b{display:block;margin-bottom:2px;color:var(--ok)}
