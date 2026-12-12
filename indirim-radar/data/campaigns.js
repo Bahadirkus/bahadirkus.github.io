@@ -1,0 +1,344 @@
+/*
+  İndirim Radarı — kampanya verisi
+  Son toplama: 13 Aralık 2026
+  Kural: Bitiş tarihi veya koşulu çelişkili olan, ya da bitiş tarihi olmayan kayıtlar eklenmez.
+
+  Kampanya alanları:
+    brand   : BRANDS anahtarı
+    title   : kampanya açıklaması
+    badge   : kartta büyük gösterilen indirim
+    pct     : sıralama için en yüksek yüzde (yoksa 0)
+    type    : indirim | kupon | kart | sezon
+    gen     : ["kadin","erkek","cocuk"] — kimin için
+    prod    : ürün grupları (PRODUCTS anahtarları) — mağaza geneli ise ["genel"]
+    channel : online | magaza | her_ikisi | uygulama | belirsiz
+    start   : başlangıç (sadece yakında başlayacaklar)
+    end     : son gün (gün sonuna kadar geçerli)
+    code    : kupon kodu (varsa)
+
+  Marka alanı "kind": giyim | ayakkabi | icgiyim | tesettur | coklu
+  (mağaza geneli kampanyaların hangi ürün sayfalarında görüneceğini belirler)
+*/
+
+window.DATA_UPDATED = "2026-12-13";
+
+window.PRODUCTS = [
+  { k:"mont",     name:"Mont & kaban",     icon:"🧥" },
+  { k:"ayakkabi", name:"Ayakkabı",         icon:"👟" },
+  { k:"bot",      name:"Bot & çizme",      icon:"🥾" },
+  { k:"gomlek",   name:"Gömlek",           icon:"👔" },
+  { k:"triko",    name:"Triko & kazak",    icon:"🧶" },
+  { k:"pantolon", name:"Pantolon",         icon:"👖" },
+  { k:"jean",     name:"Jean",             icon:"🩳" },
+  { k:"sweat",    name:"Sweatshirt",       icon:"🧢" },
+  { k:"tisort",   name:"Tişört & polo",    icon:"👕" },
+  { k:"elbise",   name:"Elbise & etek",    icon:"👗" },
+  { k:"bluz",     name:"Bluz",             icon:"👚" },
+  { k:"ceket",    name:"Ceket & deri ceket", icon:"🧥" },
+  { k:"takim",    name:"Takım elbise",     icon:"🤵" },
+  { k:"canta",    name:"Çanta",            icon:"👜" },
+  { k:"aksesuar", name:"Aksesuar & kemer", icon:"🕶️" },
+  { k:"icgiyim",  name:"İç giyim",         icon:"🩲" },
+  { k:"corap",    name:"Çorap",            icon:"🧦" },
+  { k:"pijama",   name:"Pijama & ev",      icon:"🛌" },
+  { k:"spor",     name:"Spor & eşofman",   icon:"🏃" },
+  { k:"tesettur", name:"Tesettür",         icon:"🧕" },
+  { k:"parfum",   name:"Parfüm",           icon:"🌸" }
+];
+
+const SRC = "https://indirimkodu.indirim.in/";
+const NEWS = "https://www.yeniizmir.com/asil-indirim-simdi-basliyor-unlu-giyim-markalarinin-indirim-takvimi-belli-oldu";
+
+window.BRANDS = {
+  lcw:        { name:"LC Waikiki",           kind:"giyim",    url:"https://www.lcw.com",                  color:"#1d4ed8", src:SRC+"lc-waikiki-indirim-kodu",   checked:"2026-12-12" },
+  koton:      { name:"Koton",                kind:"giyim",    url:"https://www.koton.com",                color:"#111827", src:SRC+"koton-indirim-kodu",        checked:"2026-12-12" },
+  defacto:    { name:"DeFacto",              kind:"giyim",    url:"https://www.defacto.com.tr",           color:"#0f766e", src:SRC+"defacto-indirim-kodu",      checked:"2026-12-12" },
+  mavi:       { name:"Mavi",                 kind:"giyim",    url:"https://www.mavi.com",                 color:"#1e3a8a", src:SRC+"mavi-indirim-kodu",         checked:"2026-12-12" },
+  avva:       { name:"AVVA",                 kind:"giyim",    url:"https://www.avva.com.tr",              color:"#7c2d12", src:SRC+"avva-indirim-kodu",         checked:"2026-12-12" },
+  ramsey:     { name:"Ramsey",               kind:"giyim",    url:"https://www.ramsey.com.tr",            color:"#0c4a6e", src:SRC+"ramsey-indirim-kodu",       checked:"2026-12-13" },
+  damattween: { name:"Damat Tween",          kind:"giyim",    url:"https://www.damattween.com",           color:"#312e81", src:SRC+"damat-tween-indirim-kodu",  checked:"2026-12-12" },
+  tudors:     { name:"Tudors",               kind:"giyim",    url:"https://www.tudors.com",               color:"#14532d", src:SRC+"tudors-indirim-kodu",       checked:"2026-12-12" },
+  suvari:     { name:"Süvari",               kind:"giyim",    url:"https://www.suvari.com.tr",            color:"#78350f", src:SRC+"suvari-indirim-kodu",       checked:"2026-12-12" },
+  kip:        { name:"Kip",                  kind:"giyim",    url:"https://www.kip.com.tr",               color:"#334155", src:SRC+"kip-indirim-kodu",          checked:"2026-12-11" },
+  altinyildiz:{ name:"Altınyıldız Classics", kind:"giyim",    url:"https://www.altinyildizclassics.com",  color:"#1f2937", src:SRC+"altinyildiz-indirim-kodu",  checked:"2026-12-12" },
+  pierre:     { name:"Pierre Cardin",        kind:"giyim",    url:"https://www.pierrecardin.com.tr",      color:"#0e7490", src:SRC+"pierre-cardin-indirim-kodu", checked:"2026-12-12" },
+  lacoste:    { name:"Lacoste",              kind:"giyim",    url:"https://www.lacoste.com.tr",           color:"#166534", src:SRC+"lacoste-indirim-kodu",      checked:"2026-12-12" },
+  nautica:    { name:"Nautica",              kind:"giyim",    url:"https://www.nautica.com.tr",           color:"#1e40af", src:SRC+"nautica-indirim-kodu",      checked:"2026-12-12" },
+  gap:        { name:"GAP",                  kind:"giyim",    url:"https://www.gap.com.tr",               color:"#1e3a8a", src:SRC+"gap-indirim-kodu",          checked:"2026-12-08" },
+  ltb:        { name:"LTB",                  kind:"giyim",    url:"https://www.ltbjeans.com",             color:"#0f172a", src:SRC+"ltb-jeans-indirim-kodu",    checked:"2026-12-12" },
+  lufian:     { name:"Lufian",               kind:"giyim",    url:"https://www.lufian.com",               color:"#3f3f46", src:SRC+"lufian-indirim-kodu",       checked:"2026-12-12" },
+  colins:     { name:"Colin's",              kind:"giyim",    url:"https://www.colins.com.tr",            color:"#b91c1c", src:SRC+"colins-indirim-kodu",       checked:"2026-12-12" },
+  network:    { name:"Network",              kind:"giyim",    url:"https://www.network.com.tr",           color:"#374151", src:SRC+"network-indirim-kodu",      checked:"2026-12-12" },
+  ipekyol:    { name:"İpekyol",              kind:"giyim",    url:"https://www.ipekyol.com.tr",           color:"#57534e", src:SRC+"ipekyol-indirim-kodu",      checked:"2026-12-12" },
+  twist:      { name:"Twist",                kind:"giyim",    url:"https://www.twist.com.tr",             color:"#9d174d", src:SRC+"twist-indirim-kodu",        checked:"2026-12-12" },
+  mudo:       { name:"Mudo",                 kind:"giyim",    url:"https://www.mudo.com.tr",              color:"#44403c", src:SRC+"mudo-indirim-kodu",         checked:"2026-12-11" },
+  milla:      { name:"Trendyol Milla",       kind:"giyim",    url:"https://www.trendyol.com",             color:"#f97316", src:SRC+"trendyol-milla-indirim-kodu", checked:"2026-12-12" },
+  mango:      { name:"Mango",                kind:"giyim",    url:"https://shop.mango.com/tr",            color:"#3f3f46", src:SRC+"mango-indirim-kodu",        checked:"2026-12-12" },
+  hm:         { name:"H&M",                  kind:"giyim",    url:"https://www2.hm.com/tr_tr/index.html", color:"#dc2626", src:SRC+"hm-indirim-kodu",           checked:"2026-12-12" },
+  beymen:     { name:"Beymen",               kind:"coklu",    url:"https://www.beymen.com",               color:"#0b0b0b", src:SRC+"beymen-indirim-kodu",       checked:"2026-12-12" },
+  boyner:     { name:"Boyner",               kind:"coklu",    url:"https://www.boyner.com.tr",            color:"#be123c", src:SRC+"boyner-indirim-kodu",       checked:"2026-12-11" },
+  flo:        { name:"FLO",                  kind:"ayakkabi", url:"https://www.flo.com.tr",               color:"#ea580c", src:SRC+"flo-indirim-kodu",          checked:"2026-12-07" },
+  ayakkabidunyasi:{ name:"Ayakkabı Dünyası", kind:"ayakkabi", url:"https://www.ayakkabidunyasi.com.tr",   color:"#b45309", src:SRC+"ayakkabi-dunyasi-indirim-kodu", checked:"2026-12-12" },
+  hotic:      { name:"Hotiç",                kind:"ayakkabi", url:"https://www.hotic.com.tr",             color:"#991b1b", src:SRC+"hotic-indirim-kodu",        checked:"2026-12-12" },
+  derimod:    { name:"Derimod",              kind:"ayakkabi", url:"https://www.derimod.com.tr",           color:"#713f12", src:SRC+"derimod-indirim-kodu",      checked:"2026-12-13" },
+  desa:       { name:"Desa",                 kind:"ayakkabi", url:"https://www.desa.com.tr",              color:"#7f1d1d", src:SRC+"desa-indirim-kodu",         checked:"2026-12-12" },
+  penti:      { name:"Penti",                kind:"icgiyim",  url:"https://www.penti.com",                color:"#db2777", src:SRC+"penti-indirim-kodu",        checked:"2026-12-10" },
+  modanisa:   { name:"Modanisa",             kind:"tesettur", url:"https://www.modanisa.com",             color:"#a21caf", src:SRC+"modanisa-indirim-kodu",     checked:"2026-12-13" },
+  zara:       { name:"Zara",                 kind:"giyim",    url:"https://www.zara.com/tr/",             color:"#18181b", src:NEWS, checked:"2026-12-07" },
+  pullbear:   { name:"Pull&Bear",            kind:"giyim",    url:"https://www.pullandbear.com/tr/",      color:"#4b5563", src:NEWS, checked:"2026-12-07" },
+  bershka:    { name:"Bershka",              kind:"giyim",    url:"https://www.bershka.com/tr/",          color:"#525252", src:NEWS, checked:"2026-12-07" },
+  stradivarius:{name:"Stradivarius",         kind:"giyim",    url:"https://www.stradivarius.com/tr/",     color:"#78716c", src:NEWS, checked:"2026-12-07" },
+  massimo:    { name:"Massimo Dutti",        kind:"giyim",    url:"https://www.massimodutti.com/tr/",     color:"#44403c", src:NEWS, checked:"2026-12-07" },
+  oysho:      { name:"Oysho",                kind:"icgiyim",  url:"https://www.oysho.com/tr/",            color:"#9f1239", src:NEWS, checked:"2026-12-07" },
+  vs:         { name:"Victoria's Secret",    kind:"icgiyim",  url:"https://www.victoriassecret.com.tr",   color:"#be185d", src:NEWS, checked:"2026-12-07" }
+};
+
+const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL = ["kadin","erkek","cocuk"];
+
+window.CAMPAIGNS = [
+  /* ===== LC Waikiki ===== */
+  { brand:"lcw", title:"Seçili kadın çoraplarında 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:K, prod:["corap"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"lcw", title:"Seçili kadın iç giyim ürünlerinde sepette %20 indirim", badge:"%20", pct:20, type:"indirim", gen:K, prod:["icgiyim"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"lcw", title:"Seçili kadın ve erkek parfümlerinde %40 indirim (750 TL sepet, body sprey hariç)", badge:"%40", pct:40, type:"indirim", gen:KE, prod:["parfum"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lcw", title:"Masterpass Mastercard ile 3.000 TL ve üzeri sepete 500 TL indirim", badge:"500 TL", pct:0, type:"kart", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
+  { brand:"lcw", title:"LCW Outlet mağazalarında Türkiye Sigorta uygulaması kullanıcılarına her 2.000 TL'ye 400 TL", badge:"400 TL", pct:0, type:"kart", gen:ALL, prod:["genel"], channel:"magaza", end:"2026-12-31" },
+
+  /* ===== Koton ===== */
+  { brand:"koton", title:"Koton Club ve Zubizu üyelerine 7.500 TL üzeri alışverişte %15 ek indirim", badge:"Ek %15", pct:15, type:"kart", gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
+
+  /* ===== DeFacto ===== */
+  { brand:"defacto", title:"Uygulamada 3.500 TL ve üzeri sepete 500 TL indirim", badge:"500 TL", pct:0, type:"kupon", code:"YENİ500", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
+  { brand:"defacto", title:"Uygulamada 2.000 TL ve üzeri sepete 200 TL indirim", badge:"200 TL", pct:0, type:"kupon", code:"YENİ200", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
+  { brand:"defacto", title:"Uygulamada ilk alışverişe 150 TL indirim + ücretsiz kargo", badge:"150 TL", pct:0, type:"kupon", code:"NEW150", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
+
+  /* ===== Mavi ===== */
+  { brand:"mavi", title:"Türk Telekom Prime üyelerine 2.500 TL ve üzeri alışverişte %20 indirim (en fazla 1.000 TL)", badge:"%20", pct:20, type:"kart", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
+  { brand:"mavi", title:"E-bülten kaydına sonraki siparişte %10 indirim", badge:"%10", pct:10, type:"kart", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+
+  /* ===== AVVA ===== */
+  { brand:"avva", title:"Yeni Yıl İndirimi: seçili ürünlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
+  { brand:"avva", title:"Mobil uygulamada ilk alışverişe %15 indirim", badge:"%15", pct:15, type:"kupon", code:"APP15", gen:E, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
+
+  /* ===== Ramsey ===== */
+  { brand:"ramsey", title:"Ramsey Outlet'te %90'a varan indirim (takım elbise, gömlek ve 1.200+ ürün)", badge:"%90'a varan", pct:90, type:"indirim", gen:E, prod:["takim","gomlek","genel"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ramsey", title:"Yeni sezon gömleklerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ramsey", title:"Yeni sezon pantolonlarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["pantolon"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ramsey", title:"Yeni sezon takım elbiselerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ramsey", title:"Yeni sezon ceketlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["ceket"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ramsey", title:"Yeni sezon triko ve kazaklarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["triko"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ramsey", title:"Yeni sezon tişörtlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["tisort"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ramsey", title:"Seçili aksesuarlarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"ramsey", title:"Yeni sezon ve basic ürünlerde 2 alana net %40 indirim", badge:"2 alana %40", pct:40, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
+  { brand:"ramsey", title:"Online mağazada seçili ürünlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-26" },
+
+  /* ===== Damat Tween ===== */
+  { brand:"damattween", title:"Erkek gömleklerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"damattween", title:"Erkek ceketlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["ceket"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"damattween", title:"Erkek ayakkabılarda %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"damattween", title:"Smokin ve damatlıkta %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"damattween", title:"Erkek aksesuarda %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"damattween", title:"Card sahiplerine mağazada yeni sezon ürünlerde %20–40 indirim (online hariç)", badge:"%40'a varan", pct:40, type:"kart", gen:E, prod:["genel"], channel:"magaza", end:"2026-12-22" },
+
+  /* ===== Tudors ===== */
+  { brand:"tudors", title:"Kışlık gömleklerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"tudors", title:"Trikoda 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["triko"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"tudors", title:"Sweatshirtlerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["sweat"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"tudors", title:"Kışlık ürünlerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"tudors", title:"Çok satanlar ve flaş ürünlerde %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-13" },
+  { brand:"tudors", title:"2 eşofman altı 999,90 TL", badge:"2'si 999,90 TL", pct:0, type:"indirim", gen:E, prod:["spor"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"tudors", title:"3 polo tişört 999,90 TL", badge:"3'ü 999,90 TL", pct:0, type:"indirim", gen:E, prod:["tisort"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"tudors", title:"3 kemer 499,90 TL", badge:"3'ü 499,90 TL", pct:0, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"tudors", title:"5 paket 2'li çorap 299,90 TL", badge:"299,90 TL", pct:0, type:"indirim", gen:E, prod:["corap"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"tudors", title:"Kadın gömlek: 3 adet 999,99 TL", badge:"3'ü 999,99 TL", pct:0, type:"indirim", gen:K, prod:["gomlek"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"tudors", title:"Kadın sweatshirt: 2 adet 1.499,90 TL", badge:"2'si 1.499,90 TL", pct:0, type:"indirim", gen:K, prod:["sweat"], channel:"belirsiz", end:"2026-12-26" },
+
+  /* ===== Süvari ===== */
+  { brand:"suvari", title:"Erkek sweatshirtlerde %75'e varan indirim", badge:"%75'e varan", pct:75, type:"indirim", gen:E, prod:["sweat"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"suvari", title:"Erkek ceketlerde %75'e varan indirim", badge:"%75'e varan", pct:75, type:"indirim", gen:E, prod:["ceket"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"suvari", title:"Seçili takım elbise, sweatshirt, pantolon ve ayakkabıda 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["takim","sweat","pantolon","ayakkabi"], channel:"belirsiz", end:"2027-01-07" },
+  { brand:"suvari", title:"Seçili tişörtlerde 1. ürüne %20, 2. ürüne %40, 3. ürüne %70", badge:"3.'ye %70", pct:70, type:"indirim", gen:E, prod:["tisort"], channel:"online", end:"2026-12-21" },
+  { brand:"suvari", title:"Seçili takım elbise + gömlek + kravat seti 5.299 TL", badge:"5.299 TL", pct:0, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-21" },
+  { brand:"suvari", title:"2.000 TL ve üzeri ilk alışverişe 200 TL indirim", badge:"200 TL", pct:0, type:"kupon", code:"SVR200", gen:E, prod:["genel"], channel:"online", end:"2026-12-22" },
+
+  /* ===== Kip ===== */
+  { brand:"kip", title:"Outlet'te %65'e varan indirim", badge:"%65'e varan", pct:65, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-13" },
+  { brand:"kip", title:"Seçili erkek sezon ürünlerinde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
+  { brand:"kip", title:"Takım elbise, ceket ve dış giyimde 2 ve üzeri üründe %40", badge:"2 alana %40", pct:40, type:"indirim", gen:E, prod:["takim","ceket","mont"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"kip", title:"Trikoda 2 ve üzeri üründe %40 indirim", badge:"2 alana %40", pct:40, type:"indirim", gen:E, prod:["triko"], channel:"belirsiz", end:"2026-12-21" },
+  { brand:"kip", title:"Seçili aksesuarlarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-25" },
+  { brand:"kip", title:"Yeni sezon seçili ürünlerde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-21" },
+
+  /* ===== Altınyıldız Classics ===== */
+  { brand:"altinyildiz", title:"Festival indirimi: %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"altinyildiz", title:"Yeni yıl sepet fırsatı: %50'ye varan ek indirim", badge:"Ek %50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"altinyildiz", title:"Seçili takım elbiselerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:E, prod:["takim"], channel:"belirsiz", end:"2026-12-23" },
+  { brand:"altinyildiz", title:"Seçili ayakkabılarda sepette %25 indirim", badge:"%25", pct:25, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"altinyildiz", title:"İki pantolon alana birinde %15 indirim", badge:"%15", pct:15, type:"indirim", gen:E, prod:["pantolon"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"altinyildiz", title:"10.000 TL ve üzeri alışverişe 2.000 TL indirim", badge:"2.000 TL", pct:0, type:"kupon", code:"SPT2000", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"altinyildiz", title:"Üniversite öğrencilerine mağazada %15 indirim (edu.tr e-posta ile)", badge:"%15", pct:15, type:"kart", gen:E, prod:["genel"], channel:"magaza", end:"2026-12-31" },
+
+  /* ===== Pierre Cardin ===== */
+  { brand:"pierre", title:"Yeni Yıl Kampanyası: %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2027-01-02" },
+  { brand:"pierre", title:"Yeni Yıl Fırsatları: ayakkabı ve çantada %71'e varan indirim", badge:"%71'e varan", pct:71, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2027-01-02" },
+  { brand:"pierre", title:"Seçili ürünlerde net %50 + 7.500 TL ve üzerine 1.000 TL indirim", badge:"%50 + 1.000 TL", pct:50, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2027-01-02" },
+  { brand:"pierre", title:"1.500 TL ve üzeri alışverişe %10 indirim", badge:"%10", pct:10, type:"kupon", code:"AFFYZD10", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
+
+  /* ===== Lacoste ===== */
+  { brand:"lacoste", title:"Seçili gömleklerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["gomlek"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lacoste", title:"Seçili trikolarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["triko"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lacoste", title:"Seçili erkek pantolonlarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:E, prod:["pantolon"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lacoste", title:"Seçili kadın polo yakalarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["tisort"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lacoste", title:"Seçili kadın etek ve elbiselerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lacoste", title:"Seçili kadın sweatshirtlerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["sweat"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lacoste", title:"Seçili ayakkabılarda %25 indirim", badge:"%25", pct:25, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"lacoste", title:"Seçili çocuk sneakerlarda sepette %20 indirim", badge:"%20", pct:20, type:"indirim", gen:C, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"lacoste", title:"Seçili aksesuarlarda (güneş gözlüğü, küpe) sepette %25 indirim", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["aksesuar"], channel:"belirsiz", end:"2026-12-22" },
+
+  /* ===== Nautica ===== */
+  { brand:"nautica", title:"Gömlek kategorisinde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["gomlek"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"nautica", title:"Çorap ve boxerda 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:E, prod:["corap","icgiyim"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"nautica", title:"Outlet ürünlerinde sepette %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"nautica", title:"Yeni sezon ürünlerinde %40'a varan kış indirimi", badge:"%40'a varan", pct:40, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2027-01-05" },
+  { brand:"nautica", title:"Yılbaşı hediye rehberindeki seçili ürünlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-29" },
+  { brand:"nautica", title:"Tüm ürünlerde sepette %10 indirim", badge:"%10", pct:10, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-26" },
+  { brand:"nautica", title:"Yeni üyelere ilk alışverişte %15 indirim (indirimsiz 2026 Sonbahar-Kış ürünleri)", badge:"%15", pct:15, type:"kupon", code:"WELCOME15", gen:KE, prod:["genel"], channel:"online", end:"2027-01-31" },
+
+  /* ===== GAP ===== */
+  { brand:"gap", title:"2. ürüne %50 indirim (Az Öde)", badge:"2.'ye %50", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
+  { brand:"gap", title:"Tüm ürünlerde 2 ürün alana %22 indirim", badge:"2 alana %22", pct:22, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
+  { brand:"gap", title:"Kampanya sayfasındaki seçili ürünlerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+
+  /* ===== LTB ===== */
+  { brand:"ltb", title:"Serisonu Outlet'te %50–72 indirim (1.100+ ürün)", badge:"%72'ye varan", pct:72, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ltb", title:"Son İndirim sayfasında %50–70 indirim (627 ürün)", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ltb", title:"Online Exclusive baggy ve skinny jeanlerde %25–45 indirim", badge:"%45'e varan", pct:45, type:"indirim", gen:KE, prod:["jean"], channel:"online", end:"2026-12-22" },
+  { brand:"ltb", title:"Jean gruplarında %25 indirim (outlet hariç)", badge:"%25", pct:25, type:"indirim", gen:KE, prod:["jean"], channel:"belirsiz", end:"2026-12-31" },
+  { brand:"ltb", title:"Yeni sezon ürünlerinde net %30 indirim", badge:"%30", pct:30, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-31" },
+  { brand:"ltb", title:"Kadın ürünlerinde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+
+  /* ===== Lufian ===== */
+  { brand:"lufian", title:"Tüm ürünlerde sepette %20 indirim", badge:"%20", pct:20, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
+  { brand:"lufian", title:"Online alışverişte tüm ürünlerde sepette %15 indirim (diğer kampanyalarla birleşmez)", badge:"%15", pct:15, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-31" },
+
+  /* ===== Colin's ===== */
+  { brand:"colins", title:"2.000 TL ve üzeri alışverişe 500 TL indirim", badge:"500 TL", pct:0, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-16" },
+  { brand:"colins", title:"Gece fırsatı: 22:00–10:00 arası indirimli ürünlerde ek %20", badge:"Ek %20", pct:20, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-23" },
+  { brand:"colins", title:"Seçili iç giyim, boxer ve çoraplarda 4 al 3 öde", badge:"4 al 3 öde", pct:25, type:"indirim", gen:KE, prod:["icgiyim","corap"], channel:"online", end:"2026-12-22" },
+
+  /* ===== Network ===== */
+  { brand:"network", title:"Outlet: sepette 2 ve üzeri üründe %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-13" },
+  { brand:"network", title:"Outlet bluzlarda %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:K, prod:["bluz"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"network", title:"Outlet gömleklerde %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:KE, prod:["gomlek"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"network", title:"Outlet elbiselerde %55'e varan indirim", badge:"%55'e varan", pct:55, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"network", title:"Outlet erkek ürünlerinde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"network", title:"Yapı Kredi World kartla Sonbahar-Kış ürünlerinde 2 ve üzeri üründe %45", badge:"%45", pct:45, type:"kart", code:"NWYKB27KS", gen:KE, prod:["genel"], channel:"her_ikisi", end:"2026-12-17" },
+
+  /* ===== İpekyol ===== */
+  { brand:"ipekyol", title:"Seçili ürünlerde %20–50 indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-13" },
+  { brand:"ipekyol", title:"Seçili ürünlerde her 6.000 TL'ye 1.500 TL indirim", badge:"1.500 TL", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
+  { brand:"ipekyol", title:"Outlet'te sepette ek %20 indirim", badge:"Ek %20", pct:20, type:"indirim", gen:K, prod:["genel"], channel:"online", end:"2026-12-22" },
+
+  /* ===== Twist ===== */
+  { brand:"twist", title:"%50'ye varan indirim sayfasındaki ürünler", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-13" },
+  { brand:"twist", title:"Yeni sezonda sepette 5.000 TL'ye 1.250 TL, 15.000 TL'ye 5.000 TL indirim", badge:"5.000 TL'ye varan", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"twist", title:"Outlet'te sepette ek %20 indirim", badge:"Ek %20", pct:20, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+
+  /* ===== Mudo ===== */
+  { brand:"mudo", title:"Erkek giyimde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"mudo", title:"Sonbahar-Kış aksesuarlarında 3 al 2 öde", badge:"3 al 2 öde", pct:33, type:"indirim", gen:KE, prod:["aksesuar"], channel:"belirsiz", end:"2027-01-01" },
+
+  /* ===== Trendyol Milla ===== */
+  { brand:"milla", title:"Jean pantolonlarda %25'e varan indirim", badge:"%25'e varan", pct:25, type:"indirim", gen:K, prod:["jean"], channel:"online", end:"2026-12-22" },
+  { brand:"milla", title:"Bluz ve gömleklerde %15'e varan indirim", badge:"%15'e varan", pct:15, type:"indirim", gen:K, prod:["bluz","gomlek"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"milla", title:"Tesettür (Modest) giyimde %15'e varan indirim", badge:"%15'e varan", pct:15, type:"indirim", gen:K, prod:["tesettur"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"milla", title:"Erkek giyimde (Man) %20'ye varan indirim", badge:"%20'ye varan", pct:20, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-22" },
+  { brand:"milla", title:"Elbise ve eteklerde %10'a varan indirim", badge:"%10'a varan", pct:10, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"milla", title:"Mont ve kabanlarda %5'e varan indirim", badge:"%5'e varan", pct:5, type:"indirim", gen:K, prod:["mont"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"milla", title:"300 TL ve üzeri ilk siparişe 100 TL indirim", badge:"100 TL", pct:0, type:"kupon", code:"SELAM100", gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
+
+  /* ===== Mango ===== */
+  { brand:"mango", title:"Kadın indirim bölümünde %70'e varan indirim (elbise, pantolon, üst giyim, ayakkabı, çanta)", badge:"%70'e varan", pct:70, type:"indirim", gen:K, prod:["elbise","pantolon","bluz","ayakkabi","canta"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"mango", title:"Promosyonlu ürünlerde ek %10 indirim", badge:"Ek %10", pct:10, type:"kupon", code:"EXTRA10", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-25" },
+
+  /* ===== H&M ===== */
+  { brand:"hm", title:"Erkek tişört ve atletlerde %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:E, prod:["tisort"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"hm", title:"Vodafone müşterilerine 1.700 TL ve üzeri alışverişte 250 TL indirim", badge:"250 TL", pct:0, type:"kart", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
+
+  /* ===== Beymen ===== */
+  { brand:"beymen", title:"Outlet'te %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-13" },
+  { brand:"beymen", title:"Beymen, Academia ve Beymen Collection seçili ürünlerinde 2 ve üzeri üründe %70", badge:"%70", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
+  { brand:"beymen", title:"Network, Divarese ve George Hogg ürünlerinde %70 indirim", badge:"%70", pct:70, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
+  { brand:"beymen", title:"Pal Zileri'de 2 ve üzeri üründe ek %50 indirim", badge:"Ek %50", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-31" },
+  { brand:"beymen", title:"Eski sezon ürünlerinde 2 üründe ek %20, 3 üründe ek %40", badge:"Ek %40'a varan", pct:40, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2027-01-09" },
+  { brand:"beymen", title:"Beymen Club üyelerine 2026 Sonbahar-Kış ürünlerinde %45 indirim", badge:"%45", pct:45, type:"kart", gen:KE, prod:["genel"], channel:"online", end:"2026-12-13" },
+
+  /* ===== Boyner ===== */
+  { brand:"boyner", title:"Yılın olayı indirimi: sepette %75'e varan indirim", badge:"%75'e varan", pct:75, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-14" },
+  { brand:"boyner", title:"Benetton ve Pierre Cardin ayakkabılarında sepette %75 indirim", badge:"%75", pct:75, type:"indirim", gen:KE, prod:["ayakkabi"], channel:"online", end:"2026-12-20" },
+  { brand:"boyner", title:"DeFacto ürünlerinde %70'e varan indirim + 900 TL sepete 300 TL kupon", badge:"%70 + 300 TL", pct:70, type:"kupon", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-21" },
+  { brand:"boyner", title:"U.S. Polo Assn. ürünlerinde sepette %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-15" },
+  { brand:"boyner", title:"Converse'te %60 indirim + 3.000 TL sepete ek 400 TL", badge:"%60 + 400 TL", pct:60, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"online", end:"2026-12-19" },
+  { brand:"boyner", title:"DKNY, Armani Exchange ve Guess ayakkabı ve çantalarında %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"online", end:"2026-12-18" },
+  { brand:"boyner", title:"Hotiç ürünlerinde sepette %50 indirim", badge:"%50", pct:50, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"online", end:"2026-12-17" },
+  { brand:"boyner", title:"D'S Damat'ta %50 indirim + 100 TL kupon", badge:"%50", pct:50, type:"indirim", gen:E, prod:["genel"], channel:"online", end:"2026-12-20" },
+  { brand:"boyner", title:"Suwen'de sepette %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["icgiyim","pijama"], channel:"online", end:"2026-12-14" },
+  { brand:"boyner", title:"Benetton'da 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-15" },
+  { brand:"boyner", title:"Network'te 2 ürün alana %45 indirim", badge:"2 alana %45", pct:45, type:"indirim", gen:KE, prod:["genel"], channel:"online", end:"2026-12-21" },
+  { brand:"boyner", title:"Kışlık botlarda %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:ALL, prod:["bot"], channel:"online", end:"2026-12-18" },
+  { brand:"boyner", title:"Dış giyim kategorisinde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:ALL, prod:["mont"], channel:"online", end:"2026-12-20" },
+  { brand:"boyner", title:"GAP dış giyimde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:ALL, prod:["mont"], channel:"online", end:"2026-12-14" },
+  { brand:"boyner", title:"Tüm indirimlerde 3.000 TL sepete 500 TL indirim", badge:"500 TL", pct:0, type:"kupon", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-20" },
+
+  /* ===== FLO ===== */
+  { brand:"flo", title:"Sepette 2 ve üzeri üründe %50 indirim", badge:"2 alana %50", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-21" },
+  { brand:"flo", title:"Seçili markalarda 1.000 TL üzeri alışverişe %40 indirim", badge:"%40", pct:40, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-21" },
+  { brand:"flo", title:"Akbank Mobil ile 3.000 TL üzerine 500 TL indirim (mağazalarda geçerli değil)", badge:"500 TL", pct:0, type:"kart", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
+
+  /* ===== Ayakkabı Dünyası ===== */
+  { brand:"ayakkabidunyasi", title:"Dolgu topuklu ayakkabılarda %50'ye varan indirim", badge:"%50'ye varan", pct:50, type:"indirim", gen:K, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-21" },
+  { brand:"ayakkabidunyasi", title:"Kiddo çocuk sneakerlarda %47'ye varan indirim", badge:"%47'ye varan", pct:47, type:"indirim", gen:C, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ayakkabidunyasi", title:"Seçili casual ayakkabılarda %20 indirim", badge:"%20", pct:20, type:"indirim", gen:KE, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"ayakkabidunyasi", title:"Yeni üyelere ilk alışverişte %5 indirim", badge:"%5", pct:5, type:"kupon", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
+
+  /* ===== Hotiç ===== */
+  { brand:"hotic", title:"Sepette net %40 indirim", badge:"%40", pct:40, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-15" },
+
+  /* ===== Derimod ===== */
+  { brand:"derimod", title:"Erkek ayakkabıda 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"derimod", title:"Ayakkabı ve çantada 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2026-12-25" },
+  { brand:"derimod", title:"Deri ceketlerde 2. ürüne %50 (10.999 TL alt limit, en fazla 2 ürün)", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["ceket"], channel:"belirsiz", end:"2026-12-31" },
+  { brand:"derimod", title:"Erkek giyimde 4.000 TL ve üzeri alışverişe 2.000 TL indirim", badge:"2.000 TL", pct:0, type:"indirim", gen:E, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"derimod", title:"Kadın giyimde 4.000 TL ve üzeri alışverişe 2.000 TL indirim", badge:"2.000 TL", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"derimod", title:"Erkek çanta ve aksesuarda 2. ürüne %30 indirim", badge:"2.'ye %30", pct:30, type:"indirim", gen:E, prod:["canta","aksesuar"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"derimod", title:"Gece kampanyası: ayakkabı ve çantalarda sepette ek %10", badge:"Ek %10", pct:10, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2026-12-23" },
+
+  /* ===== Desa ===== */
+  { brand:"desa", title:"Deri ceket kategorisinde 7.500 TL indirim", badge:"7.500 TL", pct:0, type:"indirim", gen:KE, prod:["ceket"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"desa", title:"Seçili bot, çizme ve ayakkabılarda 2. ürüne %50 indirim", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["bot","ayakkabi"], channel:"belirsiz", end:"2026-12-21" },
+  { brand:"desa", title:"Seçili ayakkabı ve çantalarda 1. ürüne %30, 2. ürüne %50", badge:"2.'ye %50", pct:50, type:"indirim", gen:KE, prod:["ayakkabi","canta"], channel:"belirsiz", end:"2026-12-31" },
+  { brand:"desa", title:"Seçili deri ceketlerde %30'a varan indirim", badge:"%30'a varan", pct:30, type:"indirim", gen:KE, prod:["ceket"], channel:"belirsiz", end:"2026-12-21" },
+  { brand:"desa", title:"American Tourister ve Samsonite seyahat ürünlerinde 2. ürüne %30", badge:"2.'ye %30", pct:30, type:"indirim", gen:KE, prod:["canta"], channel:"belirsiz", end:"2026-12-22" },
+
+  /* ===== Penti ===== */
+  { brand:"penti", title:"İç giyim, ev giyimi, çorap ve aksesuarda %70'e varan indirim", badge:"%70'e varan", pct:70, type:"indirim", gen:K, prod:["icgiyim","pijama","corap"], channel:"belirsiz", end:"2026-12-13" },
+  { brand:"penti", title:"Kaşmir ürünlerde %50 indirim", badge:"%50", pct:50, type:"indirim", gen:K, prod:["triko"], channel:"belirsiz", end:"2026-12-13" },
+  { brand:"penti", title:"Çoraplarda 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:ALL, prod:["corap"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"penti", title:"İç giyimde 1 alana 1 bedava", badge:"1 alana 1", pct:50, type:"indirim", gen:K, prod:["icgiyim"], channel:"belirsiz", end:"2026-12-24" },
+  { brand:"penti", title:"Pijama takımları 999 TL", badge:"999 TL", pct:0, type:"indirim", gen:K, prod:["pijama"], channel:"belirsiz", end:"2026-12-23" },
+  { brand:"penti", title:"Çocuk iç giyim ve aktif giyimde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:C, prod:["icgiyim","spor"], channel:"belirsiz", end:"2026-12-23" },
+  { brand:"penti", title:"Yün yeleklerde %25 indirim", badge:"%25", pct:25, type:"indirim", gen:K, prod:["triko"], channel:"belirsiz", end:"2026-12-24" },
+
+  /* ===== Modanisa ===== */
+  { brand:"modanisa", title:"Yıl sonu kampanyası: 3.000 TL üzeri alışverişe %30 indirim", badge:"%30", pct:30, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+
+  /* ===== Yaklaşan sezon indirimleri (haber: Yeni İzmir, 7 Aralık 2026) ===== */
+  { brand:"mango",   title:"Kış sezon sonu indirimi — online 16 Aralık, mağazalarda 17 Aralık", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2026-12-16", end:null },
+  { brand:"hm",      title:"Kış sezon sonu indirimi — online 20 Aralık, mağazalarda 21 Aralık", badge:"%30–70", pct:70, type:"sezon", gen:ALL, prod:["genel"], channel:"her_ikisi", start:"2026-12-20", end:null },
+  { brand:"zara",    title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:ALL, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
+  { brand:"pullbear",title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
+  { brand:"bershka", title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
+  { brand:"stradivarius", title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
+  { brand:"massimo", title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:KE, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
+  { brand:"oysho",   title:"Kış indirimi — online 4 Ocak, mağazalarda 5 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-04", end:null },
+  { brand:"vs",      title:"Kış indirimi — online 7 Ocak, mağazalarda 8 Ocak", badge:"%30–70", pct:70, type:"sezon", gen:K, prod:["genel"], channel:"her_ikisi", start:"2027-01-07", end:null }
+];
