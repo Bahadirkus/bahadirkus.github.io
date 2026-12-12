@@ -6,6 +6,8 @@
   const RAW = window.CAMPAIGNS || [];
   const PRODUCTS = window.PRODUCTS || [];
   const PMAP = Object.fromEntries(PRODUCTS.map(p => [p.k, p]));
+  const PERK_GROUPS = window.PERK_GROUPS || [];
+  const PERKS = Object.fromEntries(PERK_GROUPS.flatMap(g => g.items.map(i => [i.k, i])));
   const DAY = 86400000;
 
   const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
@@ -13,7 +15,7 @@
   const WD = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
   const GENDERS = [["all","Hepsi"],["kadin","Kadın"],["erkek","Erkek"],["cocuk","Çocuk"]];
   const CH = { online:"Online", magaza:"Mağazada", her_ikisi:"Online + mağaza", uygulama:"Sadece uygulama", belirsiz:"Kanal belirtilmemiş" };
-  const TYPE = { indirim:"İndirim", kupon:"Kupon", kart:"Kart / üyelik", sezon:"Sezon indirimi" };
+  const TYPE = { indirim:"İndirim", kupon:"Kupon", kart:"Kart / üyelik", taksit:"Taksit", sezon:"Sezon indirimi" };
   const KIND = [["coklu","Çok markalı mağazalar"],["giyim","Giyim"],["ayakkabi","Ayakkabı & çanta"],["icgiyim","İç giyim"],["tesettur","Tesettür"]];
   const MONO = { lcw:"LCW", hm:"H&M", colins:"C's", vs:"VS", pullbear:"P&B", altinyildiz:"AY", pierre:"PC", ipekyol:"İY", massimo:"MD", damattween:"DT", ayakkabidunyasi:"AD", milla:"TM", ltb:"LTB", gap:"GAP", flo:"FLO", kip:"KİP" };
   // Mağaza geneli kampanyaların hangi ürün sayfalarında listeleneceği
@@ -36,6 +38,8 @@
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   let favs = new Set(load("ir-fav", []));
   let gender = load("ir-gender", "all");
+  let userPerks = new Set(load("ir-perks", []));
+  let onboarded = load("ir-onb", false);
 
   /* ================= Tarih ================= */
   const parseDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -64,7 +68,10 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
   const norm = s => String(s).toLocaleLowerCase("tr-TR");
   const mono = k => MONO[k] || (() => { const n = (BRANDS[k] || {}).name || k; const p = n.split(/\s+/); return (p.length > 1 ? p[0][0] + p[1][0] : n.slice(0, 2)).toLocaleUpperCase("tr-TR"); })();
-  const gOK = c => gender === "all" || (c.gen || []).includes(gender);
+  const genOK = c => gender === "all" || (c.gen || []).includes(gender);
+  const perkOK = c => !c.perk || c.perk.some(p => userPerks.has(p));
+  // Genel listelerde: cinsiyet uyar + kişiye özel kampanya ise kullanıcı o gruba sahip
+  const gOK = c => genOK(c) && perkOK(c);
   const isLive = c => c.st.kind === "active" || c.st.kind === "open";
   const rank = c => c.st.kind === "active" ? c.st.msLeft : c.st.kind === "open" ? 9e12 : 1e13 + c.st.startIn * DAY;
   const byEnd = (a, b) => rank(a) - rank(b);
@@ -87,7 +94,7 @@
   function whenHTML(c) {
     const s = c.st;
     if (s.kind === "soon") return '<div class="when start">' + (s.startIn === 1 ? "Yarın başlıyor" : s.startIn + " gün sonra başlıyor") + "<small>" + fLong(s.startDate) + "</small></div>";
-    if (s.kind === "open") return '<div class="when">Devam ediyor<small>Bitiş belirtilmemiş</small></div>';
+    if (s.kind === "open") return '<div class="when">Devam ediyor<small>Bitiş tarihi açıklanmamış</small></div>';
     if (s.daysLeft === 0) {
       const h = Math.floor(s.msLeft / 3600000), m = Math.floor(s.msLeft % 3600000 / 60000);
       return '<div class="when hot">Bugün bitiyor<small>' + (h > 0 ? h + " saat " + m + " dk kaldı" : m + " dakika kaldı") + "</small></div>";
@@ -109,15 +116,17 @@
     let flag = "";
     if (s.kind === "active" && s.daysLeft === 0) flag = '<span class="flag">Son gün</span>';
     else if (s.kind === "soon") flag = '<span class="flag start">Yakında</span>';
+    else if (c.perk && c.perk.length) flag = '<span class="flag kart">' + (c.perk.some(p => userPerks.has(p)) ? "✓ " : "") + esc(c.perk.map(p => PERKS[p] ? PERKS[p].name : p).join(", ")) + "</span>";
     else if (c.type === "kupon") flag = '<span class="flag kupon">Kupon</span>';
-    else if (c.type === "kart") flag = '<span class="flag kart">Kart / üyelik</span>';
-    const chk = b.checked ? parseDay(b.checked) : null;
+    else if (c.type === "kart") flag = '<span class="flag kart">Üyelik</span>';
+    const chkS = c.checked || b.checked, srcU = c.src || b.src;
+    const chk = chkS ? parseDay(chkS) : null;
     return '<article class="card">' + flag +
       '<a class="c-top" href="#/marka/' + c.brand + '"><span class="mono sm" style="background:' + b.color + '">' + esc(mono(c.brand)) + '</span><span class="bn">' + esc(b.name) + "</span></a>" +
       '<div class="c-badge' + (c.badge.length > 14 ? " sm" : "") + '">' + esc(c.badge) + "</div>" +
       '<p class="c-title" title="' + esc(c.title) + '">' + esc(c.title) + "</p>" +
       (c.code ? '<div class="c-code">' + esc(c.code) + '<button data-copy="' + esc(c.code) + '">Kopyala</button></div>' : "") +
-      '<div class="c-meta"><span><i class="dot ' + c.channel + '"></i>' + CH[c.channel] + '</span><span class="sep">·</span><a href="' + esc(b.src) + '" target="_blank" rel="noopener">' + (c.type === "sezon" ? "Haber kaynağı" : "Kaynak") + (chk ? " · " + fDay(chk) + " kontrol" : "") + "</a></div>" +
+      '<div class="c-meta"><span><i class="dot ' + c.channel + '"></i>' + CH[c.channel] + '</span><span class="sep">·</span><a href="' + esc(srcU) + '" target="_blank" rel="noopener">' + (c.type === "sezon" ? "Haber kaynağı" : "Kaynak") + (chk ? " · " + fDay(chk) + " kontrol" : "") + "</a></div>" +
       '<div class="c-foot">' + whenHTML(c) + '<a class="go" href="' + esc(b.url) + '" target="_blank" rel="noopener">Mağazaya git →</a></div>' +
       "</article>";
   }
@@ -169,6 +178,12 @@
       '<div class="bar">' + segGender() + "</div></section>" +
 
       '<section class="section">' + tiles(PRODUCTS) + "</section>" +
+
+      '<section class="section"><div class="banners">' +
+        '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><div><b>Kartına ve operatörüne özel</b><span>' +
+          (userPerks.size ? perkCount() + " kampanya senin kartların ve üyeliklerinle geçiyor" : "Bonus, World, Turkcell, Hopi… Seç, sadece sana geçenleri gör") + '</span></div><i>→</i></a>' +
+        '<a class="banner" href="#/sana-ozel?goster=ogrenci"><span class="b-ic">🎓</span><div><b>Öğrenci ve öğretmen indirimleri</b><span>edu.tr e-postan ya da öğretmen kartınla geçen indirimler</span></div><i>→</i></a>' +
+      "</div></section>" +
 
       '<section class="section">' + secHead("Mağazalar", "Mağazaya dokun, tüm kampanyalarını gör", "#/magazalar", "Tüm mağazalar") + brandStrip() + "</section>" +
 
@@ -292,6 +307,60 @@
       (list.length ? '<div class="grid">' + list.map(c => card(c)).join("") + "</div>" : '<div class="empty">Sonuç yok. Farklı bir kelime dene ya da filtreleri değiştir.</div>') + "</div>";
   }
 
+  function perkCount() {
+    return ITEMS.filter(c => isLive(c) && genOK(c) && c.perk && c.perk.some(p => userPerks.has(p))).length;
+  }
+  function perkChips(selected, attr) {
+    return PERK_GROUPS.map(g => '<div class="pgroup"><div class="pg-title">' + esc(g.name) + '</div><div class="pchips">' + g.items.map(i => {
+      const n = ITEMS.filter(c => isLive(c) && genOK(c) && (c.perk || []).includes(i.k)).length;
+      return '<button class="pchip' + (selected.has(i.k) ? " on" : "") + '" ' + attr + '="' + i.k + '"><span class="pc-n">' + esc(i.name) + "</span>" +
+        (i.sub ? '<span class="pc-s">' + esc(i.sub) + "</span>" : "") + (attr === "data-perk" ? '<span class="pc-c">' + n + "</span>" : "") + "</button>";
+    }).join("") + "</div></div>").join("");
+  }
+
+  function pagePerks(params) {
+    const preview = params.goster && PERKS[params.goster] && !userPerks.has(params.goster) ? params.goster : null;
+    const order = PERK_GROUPS.flatMap(g => g.items.map(i => i.k));
+    const show = order.filter(k => userPerks.has(k) || k === preview);
+    const sections = show.map(k => {
+      const list = ITEMS.filter(c => isLive(c) && genOK(c) && (c.perk || []).includes(k)).sort((a, b) => (a.type === "taksit") - (b.type === "taksit") || byPct(a, b));
+      const head = '<div class="sec-head"><div><h2>' + esc(PERKS[k].name) + (PERKS[k].sub ? ' <span class="muted" style="font-weight:600;font-size:15px">' + esc(PERKS[k].sub) + "</span>" : "") + "</h2><p>" + list.length + " kampanya" + (k === preview ? " · önizleme" : "") + "</p></div>" +
+        (k === preview ? '<button class="btn" data-perk="' + k + '">+ Profilime ekle</button>' : "") + "</div>";
+      return '<section class="section">' + head + (list.length ? '<div class="grid">' + list.map(c => card(c)).join("") + "</div>" : '<div class="empty">Şu an bu gruba özel aktif kampanya bulamadık.</div>') + "</section>";
+    }).join("");
+    return '<div class="wrap"><div class="crumb"><a href="#/">Keşfet</a> / Sana özel</div>' +
+      '<div class="page-h"><span class="ic">💳</span><div class="grow"><h1>Sana özel indirimler</h1><p>Kartını, operatörünü, üyeliğini seç; sadece senin kullanabileceğin kampanyaları gör. Seçimlerin bu cihazda saklanır.</p></div></div>' +
+      '<div class="bar">' + segGender() + "</div>" +
+      '<div class="perk-box">' + perkChips(userPerks, "data-perk") + "</div>" +
+      (sections || '<div class="empty" style="margin-top:22px">Yukarıdan en az birini seç. Örneğin <b>Turkcell</b>\'e dokun, Turkcell\'lilere özel indirimler burada listelensin.</div>') +
+      '<p class="muted" style="font-size:12.5px;margin-top:22px">Turkcell kampanyalarında operatörün sitesinde bitiş tarihi yazmıyor; kampanya sona ermiş olabilir, mağazada sorman iyi olur. Taksit kampanyaları indirim değil, ödeme kolaylığıdır.</p></div>';
+  }
+
+  /* ================= Profil (ilk giriş) ================= */
+  let tempPerks = null;
+  function openProfile() {
+    tempPerks = new Set(userPerks);
+    const el = document.createElement("div");
+    el.className = "modal-bg"; el.id = "profile-modal";
+    el.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pm-t">' +
+      '<h2 id="pm-t">Sana özel indirimleri bulalım</h2>' +
+      '<p>Hangi kartların ve üyeliklerin var? İşaretlediklerine özel kampanyaları ayrıca göstereceğiz. Hiçbirini seçmek zorunda değilsin.</p>' +
+      '<div id="pm-chips">' + perkChips(tempPerks, "data-tperk") + "</div>" +
+      '<p class="pm-note">Seçimlerin sadece bu cihazda saklanır; kişisel bilgi ya da kart numarası istemiyoruz.</p>' +
+      '<div class="modal-actions"><button class="btn btn-line" data-onb="skip">Geç</button><button class="btn" data-onb="save">Kaydet</button></div></div>';
+    document.body.appendChild(el);
+    document.body.style.overflow = "hidden";
+  }
+  function closeProfile(saveIt) {
+    const el = document.getElementById("profile-modal");
+    if (!el) return;
+    if (saveIt && tempPerks) { userPerks = tempPerks; save("ir-perks", [...userPerks]); }
+    onboarded = true; save("ir-onb", true);
+    el.remove(); document.body.style.overflow = "";
+    if (saveIt && userPerks.size) { if (location.hash !== "#/sana-ozel") location.hash = "#/sana-ozel"; else route(true); toast("Profilin kaydedildi"); }
+    else route(true);
+  }
+
   function notFound() { return '<div class="wrap"><div class="empty" style="margin-top:40px">Sayfa bulunamadı. <a class="see-all" href="#/">Ana sayfaya dön</a></div></div>'; }
 
   /* ================= Yönlendirme ================= */
@@ -309,6 +378,7 @@
     else if (parts[0] === "magazalar") { html = pageBrands(); nav = "magazalar"; }
     else if (parts[0] === "marka") { html = pageBrand(decodeURIComponent(parts[1] || "")); nav = "magazalar"; }
     else if (parts[0] === "kampanyalar") { html = pageAll(params); nav = "kampanyalar"; }
+    else if (parts[0] === "sana-ozel") { html = pagePerks(params); nav = "sana-ozel"; }
     else html = notFound();
     document.getElementById("app").innerHTML = html;
     document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === nav));
@@ -325,8 +395,23 @@
   });
 
   document.addEventListener("click", e => {
-    const t = e.target.closest("[data-gender],[data-fav],[data-copy],[data-bprod]");
-    if (!t) return;
+    const t = e.target.closest("[data-gender],[data-fav],[data-copy],[data-bprod],[data-perk],[data-tperk],[data-onb],[data-profile]");
+    if (!t) {
+      if (e.target.classList && e.target.classList.contains("modal-bg")) closeProfile(false);
+      return;
+    }
+    if (t.dataset.profile !== undefined) { openProfile(); return; }
+    if (t.dataset.onb) { closeProfile(t.dataset.onb === "save"); return; }
+    if (t.dataset.tperk) {
+      const k = t.dataset.tperk;
+      tempPerks.has(k) ? tempPerks.delete(k) : tempPerks.add(k);
+      t.classList.toggle("on", tempPerks.has(k)); return;
+    }
+    if (t.dataset.perk) {
+      const k = t.dataset.perk;
+      if (userPerks.has(k)) { userPerks.delete(k); toast(PERKS[k].name + " profilinden çıkarıldı"); } else { userPerks.add(k); toast(PERKS[k].name + " profiline eklendi"); }
+      save("ir-perks", [...userPerks]); onboarded = true; save("ir-onb", true); route(true); return;
+    }
     if (t.dataset.gender) { gender = t.dataset.gender; save("ir-gender", gender); route(true); return; }
     if (t.dataset.fav) {
       e.preventDefault(); e.stopPropagation();
@@ -374,6 +459,9 @@
   const up = window.DATA_UPDATED ? parseDay(window.DATA_UPDATED) : null;
   if (up) document.getElementById("updated").textContent = "Veri kontrolü: " + up.getDate() + " " + MONTHS[up.getMonth()] + " " + up.getFullYear() + ".";
 
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeProfile(false); });
+
   route(false);
-  setInterval(() => route(true), 60000);
+  if (!onboarded) setTimeout(() => { if (!document.getElementById("profile-modal")) openProfile(); }, 700);
+  setInterval(() => { if (!document.getElementById("profile-modal")) route(true); }, 60000);
 })();

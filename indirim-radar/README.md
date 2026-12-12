@@ -6,6 +6,7 @@ Türkiye'deki giyim ve ayakkabı markalarının güncel kampanyalarını tek ekr
 - **Mağazalar:** 41 mağaza, her mağazanın kendi sayfası, ürün grubuna göre filtre, favoriler
 - **Zamana göre:** bugün / yarın bitenler, 7 gün içinde, bu ay, yakında başlayan sezon indirimleri
 - **Kimin için:** Kadın / Erkek / Çocuk (tercih hatırlanır)
+- **Sana özel:** ilk girişte (veya Profilim'den) banka kartı, operatör, Hopi/Zubizu, öğrenci/öğretmen seçimi — "Geç" denebilir. Kişiye özel kampanyalar genel listelerde sadece o gruba sahip kullanıcıya görünür; hepsi "Sana özel" sekmesinde gruplu listelenir. Seçimler sadece tarayıcıda (localStorage) saklanır — henüz sunucu tarafı üyelik yok
 - Kupon kodu kopyalama, canlı geri sayım, mobilde alt menü
 - Her kartta **kaynak bağlantısı ve son kontrol tarihi**
 
