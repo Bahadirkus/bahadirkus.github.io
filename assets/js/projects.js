@@ -4,10 +4,10 @@
 window.data = {
   "profile": {
     "name": "Bahadır Kuş",
-    "role": "Production & Engineering Director, Gombo Group",
+    "role": "Engineer and maker",
     "tagline": "Side projects in software, simulation and hardware",
     "image": "assets/images/profile/bahadir-profile.jpg",
-    "bio": "By day I lead production and engineering at Gombo Group, designing and building the drying and food-processing machinery behind our operations in Uganda and Indonesia.\n\nThis page collects the projects I build in my spare time: simulations, games, electronics and mechanical design. It is personal and not commercial.",
+    "bio": "This page collects the projects I build in my spare time: simulations, games, electronics and mechanical design. It is personal and not commercial.",
     "email": "mrbahadirkus@gmail.com",
     "location": "Ankara, Türkiye",
     "social": {
@@ -15,8 +15,7 @@ window.data = {
       "linkedin": "https://www.linkedin.com/in/bahadir-kus/",
       "instagram": "https://www.instagram.com/bahadirkush/",
       "youtube": "https://www.youtube.com/@bahadirkush",
-      "x": "https://x.com/mrbahadirkus",
-      "website": "https://gombogroup.com"
+      "x": "https://x.com/mrbahadirkus"
     },
     "hobbies": []
   },
