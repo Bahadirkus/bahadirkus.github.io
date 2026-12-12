@@ -6,7 +6,7 @@ Canlı: https://bahadirkus.github.io/indirim-radar/
 ## Ekranlar
 - **Karşılama** (2 adım, ikisinde de "Geç"): kimin için + kart/operatör/üyelik seçimi
 - **Keşfet**: takip ettiğin ürünler, kategori kutuları, yeni eklenenler, bitmek üzere olanlar, sezon indirimleri, en yüksek indirimler
-- **Kategoriler**: "Ürünler | Mağazalar" seçici. Ürünler: 6 grup, 21 kategori; kutudaki sayı = doğrudan + tüm ürünlerinde indirim yapan mağazalar. Mağazalar (58): türe göre süzme (Giyim, Ayakkabı, Spor, İç giyim, Tesettür, Takı, Kozmetik, Çok markalı)
+- **Kategoriler**: "Ürünler | Mağazalar" seçici. Ürünler: 6 grup, 21 kategori; kutudaki sayı = doğrudan + tüm ürünlerinde indirim yapan mağazalar. Mağazalar (62): türe göre süzme (Giyim, Ayakkabı, Spor, İç giyim, Tesettür, Takı, Kozmetik, Çok markalı)
 - **Kuponlar**: kodlu kuponlar (Kopyala / Kopyala ve mağazaya git) + yeni üyeye ve uygulamaya özel indirimler
 - **Haftanın akıllı alışverişleri** (`window.TACTICS`): yalnızca kaynakta birlikte geçerli olduğu açıkça yazan kampanyalar birleştirilir; örnek hesap otomatik, kullanıcının cinsiyetine göre en iyi 3 (mağaza başına bir), içindeki kampanya bitince otomatik gizlenir
 - **Sana özel** (Bonus, World, Axess, Maximum, QNB, Masterpass, Turkcell, Türk Telekom, Vodafone, Hopi, Zubizu, öğrenci, öğretmen)
@@ -24,6 +24,7 @@ Canlı: https://bahadirkus.github.io/indirim-radar/
 - `email`: doldurulunca Hakkımızda'da İletişim ve kampanya detayında "Hata bildir" görünür
 - `ga4`: Google Analytics 4 kimliği (G-XXXX). Doldurulunca çerez onay çubuğu çıkar; GA yalnızca izinle yüklenir.
   Ölçülen olaylar: `outbound_click` (mağazaya git), `save_campaign`, `favorite_store`, `watch_product`, `reminder_add`, `search`, `share`, `copy_code`
+- `logos`: mağaza logoları mağazanın kendi site simgesinden (Google simge hizmeti) yüklenir; alınamaz ya da 32 pikselden küçükse renkli harf kutusu kalır. `false` yapılırsa tamamen kapanır. Marka satırına `logo:"alanadi.com"` yazılarak simge alan adı değiştirilebilir.
 - Marka satırına `aff:"https://..."` eklenirse "Mağazaya git" satış ortaklığı linkini açar (`rel="sponsored"`).
 
 ## Veri kuralları

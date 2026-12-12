@@ -449,3 +449,11 @@ body.sheet-open{overflow:hidden}
 .tr-pct{font-size:15px;font-weight:800;color:var(--accent);text-align:right;line-height:1.15}
 .tag.best{background:#fef3c7;color:#92400e}
 .calc-row.back b{color:var(--info)}
+
+/* ===== Mağaza logoları ===== */
+.logo{position:relative}
+.logo .lg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:16%;background:#fff;border-radius:inherit;opacity:0;transition:opacity .15s}
+.logo.has-img .lg-img{opacity:1}
+.logo.has-img{box-shadow:inset 0 0 0 1px var(--line)}
+.logo.has-img .lg-img{box-shadow:inset 0 0 0 1px var(--line)}
+.schip .logo .lg-img{padding:20%}

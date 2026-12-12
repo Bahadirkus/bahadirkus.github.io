@@ -7,7 +7,7 @@
   "use strict";
 
   /* ================= Veri ================= */
-  const SITE = Object.assign({ name: "İndirim Radarı", email: "", ga4: "" }, window.SITE || {});
+  const SITE = Object.assign({ name: "İndirim Radarı", email: "", ga4: "", logos: true }, window.SITE || {});
   const BRANDS = window.BRANDS || {};
   const RAW = window.CAMPAIGNS || [];
   const PRODUCTS = window.PRODUCTS || [];
@@ -116,6 +116,19 @@
   /* ================= Yardımcılar ================= */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
   const norm = s => String(s).toLocaleLowerCase("tr-TR");
+  /* Mağaza logosu: mağazanın kendi site simgesi (Google simge hizmeti). Yüklenemez ya da çok küçükse renkli harf kutusu kalır. */
+  const logoState = {};   // alan adı → "ok" | "bad"
+  const logoDomain = k => { const b = BRANDS[k]; if (!b) return ""; if (b.logo) return b.logo; try { return new URL(b.url).hostname.replace(/^(www2?|shop|tr)\./, ""); } catch (e) { return ""; } };
+  function logoOpen(k, cls) {
+    const b = BRANDS[k] || { color: "#444" }, d = SITE.logos ? logoDomain(k) : "", st = logoState[d];
+    const img = d && st !== "bad" ? '<img class="lg-img" src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(d) + '&amp;sz=128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-d="' + esc(d) + '">' : "";
+    return '<span class="logo' + (cls || "") + (st === "ok" ? " has-img" : "") + '" style="background:' + b.color + '">' + esc(mono(k)) + img;
+  }
+  document.addEventListener("load", e => {
+    const t = e.target; if (!t.classList || !t.classList.contains("lg-img")) return;
+    if (t.naturalWidth < 32) { logoState[t.dataset.d] = "bad"; t.remove(); } else { logoState[t.dataset.d] = "ok"; t.parentNode.classList.add("has-img"); }
+  }, true);
+  document.addEventListener("error", e => { const t = e.target; if (t.classList && t.classList.contains("lg-img")) { logoState[t.dataset.d] = "bad"; t.remove(); } }, true);
   const mono = k => MONO[k] || (() => { const n = (BRANDS[k] || {}).name || k; const p = n.split(/\s+/); return (p.length > 1 ? p[0][0] + p[1][0] : n.slice(0, 2)).toLocaleUpperCase("tr-TR"); })();
   const genOK = c => gender === "all" || (c.gen || []).includes(gender);
   const perkOK = c => !c.perk || c.perk.some(p => userPerks.has(p));
@@ -190,7 +203,7 @@
   }
   function tacticCard(t) {
     const w = tacticWhen(t);
-    return '<a class="dcard tcard" href="#/taktik/' + t.id + '"><span class="top"><span class="logo sm" style="background:' + t.b.color + '">' + esc(mono(t.brand)) + '</span><span class="nm">' + esc(t.b.name) + "</span>" +
+    return '<a class="dcard tcard" href="#/taktik/' + t.id + '"><span class="top">' + logoOpen(t.brand, " sm") + '</span><span class="nm">' + esc(t.b.name) + "</span>" +
       (t.code ? '<span class="tag code">Kod</span>' : "") + '</span><span class="bd">' + pctTxt(t) + '</span><span class="tt">' + esc(t.short) + "</span>" +
       '<span class="t-ex">' + tl(t.calc.base) + " → <b>" + tl(t.price) + '</b></span><span class="d-when ' + w.cls + '">' + w.t + "</span></a>";
   }
@@ -270,7 +283,7 @@
   function dealRow(c, opts) {
     const o = opts || {}, w = whenText(c);
     return '<a class="deal" href="#/kampanya/' + c.key + '">' +
-      (o.noLogo ? "" : '<span class="logo" style="background:' + c.b.color + '">' + esc(mono(c.brand)) + "</span>") +
+      (o.noLogo ? "" : logoOpen(c.brand, "") + "</span>") +
       '<span class="d-main"><span class="d-brand"><span class="nm">' + esc(c.b.name) + "</span>" + tagFor(c) + "</span>" +
       '<span class="d-title">' + esc(c.title) + "</span>" +
       '<span class="d-when ' + w.cls + '">' + w.t + (o.extra ? " · " + o.extra : "") + "</span></span>" +
@@ -278,7 +291,7 @@
   }
   function dealCard(c) {
     const w = whenText(c);
-    return '<a class="dcard" href="#/kampanya/' + c.key + '"><span class="top"><span class="logo sm" style="background:' + c.b.color + '">' + esc(mono(c.brand)) + '</span><span class="nm">' + esc(c.b.name) + "</span>" + tagFor(c) + "</span>" +
+    return '<a class="dcard" href="#/kampanya/' + c.key + '"><span class="top">' + logoOpen(c.brand, " sm") + '</span><span class="nm">' + esc(c.b.name) + "</span>" + tagFor(c) + "</span>" +
       '<span class="bd">' + esc(c.badge) + '</span><span class="tt">' + esc(c.title) + '</span><span class="d-when ' + w.cls + '">' + w.t + "</span></a>";
   }
   const list = (items, opts) => items.length ? '<div class="list">' + items.map(c => dealRow(c, opts)).join("") + "</div>" : "";
@@ -401,7 +414,7 @@
       (season.length ? '<section class="section">' + secHead("Sezon indirimleri", "Duyurulan başlangıç tarihleri", "#/takvim", "Takvim") + '<div class="list">' + seasonGroups(season).map(g => g.length === 1 ? seasonRow(g[0]) : seasonGroupRow(g)).join("") + "</div></section>" : "") +
       '<section class="section">' + secHead("En yüksek indirimler", "Her mağazanın en yüksek oranlı kampanyası", "#/kampanyalar?s=pct", "Tümü") + list(top) + "</section>" +
       '<section class="section">' + secHead("Mağazalar", "", "#/magazalar", "Tümü") + '<div class="strip">' + stores.map(k =>
-        '<a class="schip" href="#/marka/' + k + '"><span class="logo" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + "<i>" + liveFor(k).length + '</i></span><span class="nm">' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" +
+        '<a class="schip" href="#/marka/' + k + '">' + logoOpen(k, "") + "<i>" + liveFor(k).length + '</i></span><span class="nm">' + esc(BRANDS[k].name) + "</span></a>").join("") + "</div></section>" +
       '<div class="btn-row" style="margin-top:22px"><a class="btn line" href="#/kampanyalar">Tüm kampanyalar</a><a class="btn line" href="#/takvim">' + I.cal + "Takvim</a></div>" +
       '<p class="note" style="text-align:center;margin-top:18px">Veriler ' + dataDate() + " tarihinde kontrol edildi. Satın almadan önce mağazada doğrula.</p>" + footerLinks() };
   }
@@ -447,7 +460,7 @@
     const sub = live.length ? "<b>" + live.length + "</b> kampanya" + (maxPct ? " · %" + maxPct + "'e kadar" : "")
       : soon.length ? "İndirim başlıyor: " + fDay(soon[0].st.startDate)
       : anyLive && gender !== "all" ? GENDER_LABEL[gender] + " için kampanya yok" : "Şu an kampanya yok";
-    return '<div class="store" data-name="' + esc(norm(BRANDS[k].name)) + '"><a href="#/marka/' + k + '" style="display:contents"><span class="logo" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + '</span><span class="s-main"><span class="s-nm">' + esc(BRANDS[k].name) +
+    return '<div class="store" data-name="' + esc(norm(BRANDS[k].name)) + '"><a href="#/marka/' + k + '" style="display:contents">' + logoOpen(k, "") + '</span><span class="s-main"><span class="s-nm">' + esc(BRANDS[k].name) +
       (nn ? ' <span class="tag new">' + nn + " yeni</span>" : "") + '</span><br><span class="s-sub">' + sub + "</span></span></a>" +
       '<button class="star-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="' + esc(BRANDS[k].name) + ' favori">' + I.star + "</button></div>";
   }
@@ -488,7 +501,7 @@
     const chipKeys = Object.keys(prods).sort((a, c) => prods[c] - prods[a]);
     return { tab: "kategoriler", html: appbarBack(b.name, "#/magazalar",
         '<button class="icon-btn' + (favs.has(k) ? " on" : "") + '" data-fav="' + k + '" aria-pressed="' + favs.has(k) + '" aria-label="Favorilere ekle">' + I.star + "</button>") +
-      '<div class="store-head"><span class="logo lg" style="background:' + b.color + '">' + esc(mono(k)) + '</span><div><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
+      '<div class="store-head">' + logoOpen(k, " lg") + '</span><div><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
         (live.length ? live.length + " aktif kampanya" + (maxPct ? " · en yüksek %" + maxPct : "") : "Şu an aktif kampanya yok") + "</div></div></div>" +
       '<div class="pad" style="margin-top:12px"><a class="btn block" href="' + esc(brandUrl(k)) + '" target="_blank" rel="' + relOut(b.aff) + '" data-out="' + k + '">Mağazanın sitesine git ' + I.ext + "</a></div>" +
       (stale ? '<div class="warn-box">Bu mağazanın verisi ' + fLong(chk) + " tarihinde kontrol edildi. Satın almadan önce mağazanın sitesinde doğrula.</div>" : "") +
@@ -582,7 +595,7 @@
   const WELCOME_RE = /ilk (alışveriş|sipariş)|yeni üye|uygulamada|uygulamaya özel|üyelikle/i;
   function couponCard(c) {
     const w = whenText(c), aff = c.aff || c.b.aff;
-    return '<div class="coupon"><a class="cp-top" href="#/kampanya/' + c.key + '"><span class="logo sm" style="background:' + c.b.color + '">' + esc(mono(c.brand)) + '</span><span class="cp-nm">' + esc(c.b.name) + "</span>" + tagFor(c) +
+    return '<div class="coupon"><a class="cp-top" href="#/kampanya/' + c.key + '">' + logoOpen(c.brand, " sm") + '</span><span class="cp-nm">' + esc(c.b.name) + "</span>" + tagFor(c) +
       '<span class="cp-bd">' + esc(c.badge) + "</span></a>" +
       '<p class="cp-tt">' + esc(c.title) + "</p>" +
       '<div class="cp-code"><code>' + esc(c.code) + '</code><button class="copy-btn" data-copy="' + esc(c.code) + '">Kopyala</button></div>' +
@@ -617,7 +630,7 @@
     const w = tacticWhen(t), aff = t.b.aff;
     track("tactic_view", { id: t.id });
     return { noTab: true, html: appbarBack("Akıllı alışveriş", "#/taktikler") +
-      '<div class="dt"><a class="dt-head" href="#/marka/' + t.brand + '"><span class="logo lg" style="background:' + t.b.color + '">' + esc(mono(t.brand)) + '</span><span><span class="h-nm">' + esc(t.b.name) + '</span><br><span class="h-sub">' + t.steps.length + " adımlık taktik</span> " + perkTag(t) + "</span></a>" +
+      '<div class="dt"><a class="dt-head" href="#/marka/' + t.brand + '">' + logoOpen(t.brand, " lg") + '</span><span><span class="h-nm">' + esc(t.b.name) + '</span><br><span class="h-sub">' + t.steps.length + " adımlık taktik</span> " + perkTag(t) + "</span></a>" +
       '<div class="dt-badge">' + pctTxt(t) + '</div><h2 class="dt-title">' + esc(t.title) + "</h2></div>" +
       '<div class="calc"><div class="calc-h">Örnek hesap</div>' + (() => {
         const pr = t.lines.filter(x => !x.back), bk = t.lines.find(x => x.back);
@@ -672,10 +685,10 @@
       const restBrands = brandsOf(rest);
       const label = i === 0 ? "Bugün" : i === 1 ? "Yarın" : WD[d.getDay()];
       out += '<section class="day"><div class="day-head"><span class="dh-d"><b>' + d.getDate() + "</b>" + MON_S[d.getMonth()] + '</span><span class="dh-t"><b>' + label + "</b>" + (i > 1 ? "" : " · " + fDay(d)) + "</span></div><div class=\"list\">" +
-        starts.map(c => '<div class="ev"><a class="ev-main" href="#/kampanya/' + c.key + '"><span class="logo sm" style="background:' + c.b.color + '">' + esc(mono(c.brand)) + '</span><span class="ev-tx"><b>' + esc(c.b.name) + ' indirimi başlıyor</b><span>' + esc(c.badge) + " · " + esc(c.title) + "</span></span></a>" +
+        starts.map(c => '<div class="ev"><a class="ev-main" href="#/kampanya/' + c.key + '">' + logoOpen(c.brand, " sm") + '</span><span class="ev-tx"><b>' + esc(c.b.name) + ' indirimi başlıyor</b><span>' + esc(c.badge) + " · " + esc(c.title) + "</span></span></a>" +
           '<button class="star-btn bell" data-remind="' + c.key + '" aria-label="' + esc(c.b.name) + ' için hatırlatma kur">' + I.bell + "</button></div>").join("") +
         favEnds.map(c => dealRow(c, { extra: favs.has(c.brand) ? "★ favori" : "kayıtlı" })).join("") +
-        (rest.length ? '<a class="ev ev-more" href="#/kampanyalar?gun=' + isoDay(d) + '"><span class="stack">' + restBrands.slice(0, 3).map(k => '<span class="logo sm" style="background:' + BRANDS[k].color + '">' + esc(mono(k)) + "</span>").join("") + '</span><span class="ev-tx"><b>' +
+        (rest.length ? '<a class="ev ev-more" href="#/kampanyalar?gun=' + isoDay(d) + '"><span class="stack">' + restBrands.slice(0, 3).map(k => logoOpen(k, " sm") + "</span>").join("") + '</span><span class="ev-tx"><b>' +
           rest.length + " kampanya bitiyor</b><span>" + esc(restBrands.slice(0, 3).map(k => BRANDS[k].name).join(", ")) + (restBrands.length > 3 ? " ve " + (restBrands.length - 3) + " mağaza daha" : "") + "</span></span>" + I.chev + "</a>" : "") +
         "</div></section>";
     }
@@ -717,7 +730,7 @@
     const aff = c.aff || b.aff;
     const report = SITE.email ? ' · <a href="mailto:' + esc(SITE.email) + "?subject=" + encodeURIComponent("Hata bildirimi: " + b.name) + "&body=" + encodeURIComponent(c.title + "\n" + siteUrl() + "#/kampanya/" + c.key + "\n\nSorun: ") + '">Hata bildir</a>' : "";
     return { noTab: true, html: appbarBack(b.name, "#/marka/" + c.brand, '<button class="icon-btn" data-share="' + c.key + '" aria-label="Paylaş">' + I.share + "</button>") +
-      '<div class="dt"><a class="dt-head" href="#/marka/' + c.brand + '"><span class="logo lg" style="background:' + b.color + '">' + esc(mono(c.brand)) + '</span><span><span class="h-nm">' + esc(b.name) + '</span><br><span class="h-sub">' + TYPE[c.type] + "</span></span></a>" +
+      '<div class="dt"><a class="dt-head" href="#/marka/' + c.brand + '">' + logoOpen(c.brand, " lg") + '</span><span><span class="h-nm">' + esc(b.name) + '</span><br><span class="h-sub">' + TYPE[c.type] + "</span></span></a>" +
       '<div class="dt-badge">' + esc(c.badge) + '</div><h2 class="dt-title">' + esc(c.title) + "</h2></div>" +
       timer +
       (r ? '<div class="pad" style="margin-top:10px"><button class="btn block line remind" data-remind="' + c.key + '">' + I.bell + esc(r.label) + "</button></div>" : "") +
@@ -730,7 +743,7 @@
       "</div>" +
       '<p class="note">Koşullar ve stok mağazanın sitesinde geçerlidir; satın almadan önce kontrol et. ' + (c.type === "sezon" ? "Tarih haber kaynağına dayanır. " : "") +
         '<a href="' + esc(src) + '" target="_blank" rel="noopener">Kaynak' + (chk ? " · " + fDay(chk) + " kontrol" : "") + "</a>" + report + "</p>" +
-      (others ? '<div class="section" style="margin-top:16px"><a class="banner" href="#/marka/' + c.brand + '"><span class="logo" style="background:' + b.color + '">' + esc(mono(c.brand)) + '</span><span class="b-tx"><b>Diğer ' + esc(b.name) + " kampanyaları</b><span>" + others + " kampanya daha</span></span>" + I.chev + "</a></div>" : "") +
+      (others ? '<div class="section" style="margin-top:16px"><a class="banner" href="#/marka/' + c.brand + '">' + logoOpen(c.brand, "") + '</span><span class="b-tx"><b>Diğer ' + esc(b.name) + " kampanyaları</b><span>" + others + " kampanya daha</span></span>" + I.chev + "</a></div>" : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn line' + (isSaved ? " saved" : "") + '" data-save="' + c.key + '" aria-pressed="' + isSaved + '">' + I.heart + (isSaved ? "Kaydedildi" : "Kaydet") + "</button>" +
       '<a class="btn accent" href="' + esc(outUrl(c)) + '" target="_blank" rel="' + relOut(aff) + '" data-out="' + c.brand + '" data-ck="' + c.key + '">Mağazaya git ' + I.ext + "</a></div></div>" };
   }
@@ -765,13 +778,14 @@
         "<h3>Veriler nereden geliyor?</h3><p>Kampanyalar markaların duyurularından, kampanya derleyen sitelerden, banka ve operatör kampanya sayfalarından ve haberlerden derlenir. Her kampanyanın altında kaynağı ve son kontrol tarihi yazar. Bitiş tarihi ya da koşulu çelişkili olan kayıtları listeye almayız.</p>" +
         "<h3>Doğruluk</h3><p>Mağazalar kampanyaları önceden haber vermeden değiştirebilir ya da bitirebilir. Fiyat, stok ve koşullar için son söz mağazanındır; satın almadan önce mağazanın sitesinde ya da mağazada kontrol et.</p>" +
         "<h3>Nasıl para kazanıyoruz?</h3><p>Bazı mağaza bağlantıları satış ortaklığı (affiliate) bağlantısı olabilir. Bu bağlantıdan alışveriş yaparsan mağaza bize küçük bir komisyon ödeyebilir; senin ödediğin fiyat değişmez. Hangi kampanyanın listeleneceğine ya da sıralamaya komisyon karar vermez.</p>" +
-        "<h3>Markalar</h3><p>Sitede geçen marka adları sahiplerine aittir. Markaların logolarını kullanmıyoruz; renkli kutulardaki harfler yalnızca ayırt etmeyi kolaylaştırmak içindir. İndirim Radarı listelenen markalarla resmi bir bağa sahip değildir.</p>" +
+        "<h3>Markalar ve logolar</h3><p>Sitede geçen marka adları ve logoları sahiplerine aittir; yalnızca mağazayı tanımanı kolaylaştırmak için gösterilir. Logolar mağazaların kendi sitelerindeki simgelerden otomatik alınır; alınamazsa renkli harf kutusu görünür. İndirim Radarı listelenen markalarla resmi bir bağa sahip değildir. Logosunun kaldırılmasını isteyen marka bize ulaşırsa kaldırırız.</p>" +
         (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
         "<h3>Kişisel veri istemiyoruz</h3><p>Sitede hesap ya da giriş yoktur. Adını, telefonunu, e-postanı ya da kart numaranı istemiyoruz.</p>" +
         "<h3>Tercihlerin cihazında kalır</h3><p>Seçtiğin cinsiyet filtresi, kart ve üyelik seçimlerin, favori mağazaların, kaydettiğin kampanyalar, takip ettiğin ürünler ve son aramaların yalnızca senin cihazındaki tarayıcı hafızasında (localStorage) saklanır; sunucumuza gönderilmez. Profil sayfasındaki “Bu cihazdaki tüm tercihlerimi sil” ile hepsini silebilirsin. Kart seçimi yalnızca “Bonus kartım var” gibi bir işarettir; kart bilgisi değildir.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
+        (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
         "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” ya da “Kaynak” bağlantılarıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
         "<h3>Takvim hatırlatmaları</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Hatırlatma senin takviminde tutulur; biz göremeyiz.</p>" +

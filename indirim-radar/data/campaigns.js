@@ -28,7 +28,8 @@ window.DATA_UPDATED = "2026-12-13";
 window.SITE = {
   name: "İndirim Radarı",
   email: "",        // iletişim e-postası — doldurulunca İletişim ve "Hata bildir" görünür
-  ga4: ""           // Google Analytics 4 ölçüm kimliği (G-XXXX) — doldurulunca çerez onayı çıkar
+  ga4: "",          // Google Analytics 4 ölçüm kimliği (G-XXXX) — doldurulunca çerez onayı çıkar
+  logos: true       // mağaza logoları (mağazanın kendi site simgesi); false yapılırsa harf kutuları kalır
 };
 
 window.PRODUCT_GROUPS = [
@@ -136,7 +137,11 @@ window.BRANDS = {
   oysho:      { name:"Oysho",                kind:"icgiyim",  url:"https://www.oysho.com/tr/",            color:"#9f1239", src:NEWS, checked:"2026-12-07" },
   vs:         { name:"Victoria's Secret",    kind:"icgiyim",  url:"https://www.victoriassecret.com.tr",   color:"#be185d", src:NEWS, checked:"2026-12-07" },
   yargici:    { name:"Yargıcı",              kind:"giyim",    url:"https://www.yargici.com",              color:"#6b4f3a", src:SRC+"yargici-indirim-kodu",      checked:"2026-12-12" },
+  oxxo:       { name:"OXXO",                 kind:"giyim",    url:"https://www.oxxo.com.tr",              color:"#1f1f1f", src:SRC+"oxxo-indirim-kodu",         checked:"2026-12-12" },
+  kemaltanca: { name:"Kemal Tanca",          kind:"ayakkabi", url:"https://www.kemaltanca.com.tr",        color:"#8b1d2c", src:SRC+"kemal-tanca-indirim-kodu",  checked:"2026-12-13" },
+  converse:   { name:"Converse",             kind:"ayakkabi", url:"https://www.converse.com.tr",          color:"#18181b", src:SRC+"converse-indirim-kodu",     checked:"2026-12-13" },
   /* Spor */
+  sportive:   { name:"Sportive",             kind:"spor",     url:"https://www.sportive.com.tr",          color:"#e4002b", src:SRC+"sportive-indirim-kodu",     checked:"2026-12-13" },
   nike:       { name:"Nike",                 kind:"spor",     url:"https://www.nike.com/tr/",             color:"#111111", src:SRC+"nike-indirim-kodu",         checked:"2026-12-12" },
   adidas:     { name:"adidas",               kind:"spor",     url:"https://www.adidas.com.tr",            color:"#27272a", src:SRC+"adidas-indirim-kodu",       checked:"2026-12-13" },
   puma:       { name:"Puma",                 kind:"spor",     url:"https://tr.puma.com",                  color:"#b91c1c", src:SRC+"puma-indirim-kodu",         checked:"2026-12-09" },
@@ -409,6 +414,32 @@ window.CAMPAIGNS = [
   { brand:"yargici", title:"Premium Essentials koleksiyonunda %30 indirim", badge:"%30", pct:30, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2027-01-04" },
   { brand:"yargici", title:"Mobil uygulamada ilk alışverişe %10 indirim", badge:"%10", pct:10, type:"kupon", gen:KE, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
 
+  /* ===== OXXO ===== */
+  { brand:"oxxo", title:"Alışverişini 5.000 TL'ye tamamla, 500 TL indirim", badge:"500 TL", pct:0, type:"indirim", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"oxxo", title:"E-bülten abonelerine 1.500 TL üzeri alışverişte 150 TL hediye çeki (diğer kampanyalarla birleşmez)", badge:"150 TL", pct:0, type:"kupon", gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+
+  /* ===== Kemal Tanca ===== */
+  { brand:"kemaltanca", title:"Yeni sezon ürünlerinde net %75 indirim", badge:"%75", pct:75, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
+  { brand:"kemaltanca", title:"Seçili hasır ayakkabı modellerinde %87 flaş indirim", badge:"%87", pct:87, type:"indirim", gen:KE, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"kemaltanca", title:"Sepette 1. ürüne %40, 2. ürüne %50, 3. ürüne %60 indirim", badge:"3.'ye %60", pct:60, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-20" },
+  { brand:"kemaltanca", title:"Seçili Guess kadın botlarında %50 indirim (stokla sınırlı)", badge:"%50", pct:50, type:"indirim", gen:K, prod:["bot"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"kemaltanca", title:"Seçili Gold erkek klasik ayakkabıda %55 indirim", badge:"%55", pct:55, type:"indirim", gen:E, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"kemaltanca", title:"Deri mont kategorisinde %20 indirim", badge:"%20", pct:20, type:"indirim", gen:KE, prod:["mont","ceket"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"kemaltanca", title:"Bir ürün alana ikinci ürün bedava (seçili ürünler)", badge:"1 alana 1", pct:50, type:"indirim", gen:KE, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+
+  /* ===== Converse ===== */
+  { brand:"converse", title:"Yeni üyelere ilk alışverişte %10 indirim", badge:"%10", pct:10, type:"kupon", code:"CON10", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
+  { brand:"converse", title:"Özel Fiyatlar: seçili ayakkabı, giyim ve aksesuarda %50'ye varan sezon indirimi", badge:"%50'ye varan", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
+  { brand:"converse", title:"Sitede sepette %30 indirim", badge:"%30", pct:30, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-26" },
+  { brand:"converse", title:"Chuck 70 De Luxe Heel platform botlarda sepette %50 indirim", badge:"%50", pct:50, type:"indirim", gen:K, prod:["bot"], channel:"online", end:"2026-12-22" },
+  { brand:"converse", title:"Çocuk koleksiyonunda %40'a varan indirim", badge:"%40'a varan", pct:40, type:"indirim", gen:C, prod:["ayakkabi"], channel:"online", end:"2026-12-26" },
+
+  /* ===== Sportive ===== */
+  { brand:"sportive", title:"Uygulamada seçili ürünlerde %15 indirim", badge:"%15", pct:15, type:"kupon", code:"APP15", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-22" },
+  { brand:"sportive", title:"Fırsat Çadırı'nda %50'ye varan indirim, ikinci ürüne ek %20 (web sitesi)", badge:"%50 + 2.'ye %20", pct:50, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-25" },
+  { brand:"sportive", title:"%40'a varan indirim kampanyası", badge:"%40'a varan", pct:40, type:"indirim", gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-26" },
+  { brand:"sportive", title:"adidas ayakkabı modellerinde %35'e varan indirim", badge:"%35'e varan", pct:35, type:"indirim", gen:ALL, prod:["ayakkabi"], channel:"belirsiz", end:"2026-12-25" },
+
   /* ===== Nike ===== */
   { brand:"nike", title:"Nike.com/tr Seri Sonu bölümünde ayakkabı, giyim ve ekipmanda %29'a varan indirim", badge:"%29'a varan", pct:29, type:"indirim", gen:ALL, prod:["ayakkabi","spor"], channel:"online", end:"2026-12-22" },
 
@@ -522,6 +553,7 @@ window.CAMPAIGNS = [
   /* --- Maximum (İş Bankası) --- */
   { brand:"mavi", title:"Mavi mağazalarındaki alışverişlerde 500 TL'ye varan MaxiPuan", badge:"500 TL'ye varan puan", pct:0, type:"kart", perk:["maximum"], gen:ALL, prod:["genel"], channel:"magaza", end:"2026-12-26" },
   { brand:"mavi", title:"Maximum kartlara peşin fiyatına 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2027-02-28" },
+  { brand:"sportive", title:"Maximum kartlara vade farksız 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"belirsiz", end:"2027-02-28" },
   { brand:"decathlon", title:"Maximum, Maximiles ve Privia kartlara 6 taksit (mağaza, site ve uygulama)", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
   /* --- QNB --- */
   { brand:"koton", title:"QNB kredi kartıyla peşin fiyatına 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["qnb"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
@@ -548,7 +580,10 @@ window.CAMPAIGNS = [
   { brand:"mango", title:"Hopi Tıkla Kazan ile 100 TL ve üzeri alışverişte %2 Paracık", badge:"%2 Paracık", pct:0, type:"kart", perk:["hopi"], gen:KE, prod:["genel"], channel:"online", end:"2026-12-31" },
   /* --- Zubizu --- */
   { brand:"pierre", title:"Zubizu üyelerine 5.000 TL ve üzerinde 500 TL indirim", badge:"500 TL", pct:0, type:"kart", perk:["zubizu"], gen:KE, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
+  { brand:"converse", title:"BonusFlaş'a özel 500 TL bonus (koşullar BonusFlaş'ta)", badge:"500 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:ALL, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"oxxo", title:"Bonus, World, Maximum ve Axess kartlara vade farksız 2 taksit", badge:"2 taksit", pct:0, type:"taksit", perk:["bonus","world","maximum","axess"], gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
   /* --- Öğrenci / öğretmen --- */
+  { brand:"converse", title:"Öğrencilere tüm ürünlerde %15 indirim (koşullar destek sayfasında)", badge:"%15", pct:15, type:"kart", perk:["ogrenci"], gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
   { brand:"twist", title:"Twist 101: 30 yaş altı, edu.tr e-postalı üniversite öğrencilerine ilk etiket fiyatından net %20 (WhatsApp kulübüne katılarak)", badge:"%20", pct:20, type:"kart", perk:["ogrenci"], gen:K, prod:["genel"], channel:"belirsiz", end:"2026-12-22" },
   { brand:"altinyildiz", title:"Öğretmen kartıyla 4.000 TL ve üzeri alışverişe mağazada ek %10 (ayda bir kez)", badge:"Ek %10", pct:10, type:"kart", perk:["ogretmen"], gen:E, prod:["genel"], channel:"magaza", end:"2026-12-31" },
 
