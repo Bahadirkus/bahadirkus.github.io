@@ -194,7 +194,7 @@
   function tacticRow(t, i) {   // sıralı liste: 1 en iyisi; üç öneri de kaydırmadan görünür
     const w = tacticWhen(t);
     return '<a class="trow' + (i === 0 ? " best" : "") + '" href="#/taktik/' + t.id + '"><span class="rank">' + (i + 1) + '</span><span class="tr-main"><span class="tr-top"><span class="nm">' + esc(t.b.name) + "</span>" +
-      (i === 0 ? '<span class="tag best">En iyisi</span>' : "") + perkTag(t) + (t.code ? '<span class="tag code">Kod</span>' : "") + '</span><span class="tr-tt">' + esc(t.short) + "</span>" +
+      (i === 0 ? '<span class="tag best">Günün en iyisi</span>' : "") + perkTag(t) + (t.code ? '<span class="tag code">Kod</span>' : "") + '</span><span class="tr-tt">' + esc(t.short) + "</span>" +
       '<span class="tr-ex">' + tl(t.calc.base) + " → <b>" + tl(t.price - t.back) + '</b> · <span class="d-when ' + w.cls + '">' + w.t + '</span></span></span><span class="tr-side"><span class="tr-pct">' + pctTxt(t) + "</span>" + I.chev + "</span></a>";
   }
   function tacticWhen(t) {
@@ -380,7 +380,7 @@
       '<a class="tile more" href="#/kategoriler"><span class="ic">▦</span><span class="nm">Tümü</span><span class="ct">' + PRODUCTS.length + " kategori</span></a>";
     const tactics = topTactics();
     const quick = '<div class="chips quick">' +
-      (tactics.length ? '<a class="chip" href="#/taktikler">🧠 Haftanın ' + tactics.length + " akıllı alışverişi</a>" : "") +
+      (tactics.length ? '<a class="chip" href="#/taktikler">🧠 Günün en akıllı alışverişi</a>' : "") +
       '<a class="chip" href="#/takvim">📅 İndirim takvimi</a>' +
       '<a class="chip" href="#/kuponlar">🏷️ Kupon kodları <span class="n">' + ITEMS.filter(c => c.code && isLive(c) && genOK(c)).length + "</span></a>" +
       (todayN ? '<a class="chip" href="#/kampanyalar?t=today">⏰ Bugün bitenler <span class="n">' + todayN + "</span></a>" : "") +
@@ -410,7 +410,7 @@
       quick +
       (watchList.length ? '<section class="section" style="margin-top:12px">' + secHead("Takip ettiklerin", "Her açışta önce bunlar", "#/favoriler?s=urun", "Düzenle") + '<div class="list">' + watchList.map(watchRow).join("") + "</div></section>" : "") +
       '<section class="section" style="margin-top:' + (watchList.length ? "26px" : "6px") + '"><div class="tiles">' + tiles + "</div></section>" +
-      (tactics.length ? '<section class="section">' + secHead("Haftanın akıllı alışverişleri", (tactics.length < 3 ? tactics.length + " öneri · bu hafta birlikte geçerli kampanya bu kadar" : "En çok kazandıran 3 öneri · birlikte geçerli kampanyalarla"), "#/taktikler", "Nasıl?") + '<div class="list">' + tactics.map(tacticRow).join("") + "</div></section>" : "") +
+      (tactics.length ? '<section class="section">' + secHead("Günün en akıllı alışverişi", (tactics.length < 2 ? "Bugün birlikte geçerli kampanyalarla en çok kazandıran" : "1. sıradaki bugün en çok kazandıran · " + (tactics.length - 1) + " alternatif daha"), "#/taktikler", "Nasıl?") + '<div class="list">' + tactics.map(tacticRow).join("") + "</div></section>" : "") +
       (!watchList.length && !load("ir-hint", false) ? '<div class="hint"><span class="b-ic">🔔</span><span class="b-tx"><b>Aradığın ürünü takip et</b><span>Bir kategoriyi açıp “Takip et”e dokun; her girişte en üstte, yenileriyle birlikte görünsün.</span></span><button class="hint-x" data-hide-hint aria-label="İpucunu kapat">×</button></div>' : "") +
       '<section class="section">' +
         '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>' + (userPerks.size ? (pc ? pc + " kampanya" : "") + (pc && udeals ? " + " : "") + (udeals ? udeals + " kart ödülü" : "") + (pc || udeals ? " sana özel" : "Sana özel kampanyalar") : "Kartına ve operatörüne özel") + "</b><span>" + (userPerks.size ? "Seçtiğin kart ve üyeliklerle geçenler" : "Banka kartı, Turkcell, Hopi, öğrenci… Seç, sana geçenleri gör") + "</span></span>" + I.chev + "</a>" +
@@ -531,7 +531,7 @@
       (left === 0 ? "Bugün bitiyor" : left + " gün kaldı · " + e.getDate() + " " + MONTHS[e.getMonth()]) + "</span></div>" +
       "<b>" + esc(d.title) + "</b><p>" + esc(d.rule) + "</p>" +
       '<ul><li>📍 ' + esc(d.where) + "</li><li>✅ " + esc(d.join) + "</li></ul>" +
-      '<p class="cd-note">' + esc(d.note) + ' <a href="' + esc(d.src) + '" target="_blank" rel="noopener">Kaynak</a></p></div>';
+      '<p class="cd-note">' + esc(d.note) + '</p></div>';
   }
   function scrPerks(params) {
     const preview = params.goster && PERKS[params.goster] && !userPerks.has(params.goster) ? params.goster : null;
@@ -630,22 +630,22 @@
     const codes = ITEMS.filter(c => c.code && isLive(c) && genOK(c)).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
     const welcome = ITEMS.filter(c => !c.code && isLive(c) && vis(c) && (c.type === "kupon" || WELCOME_RE.test(c.title))).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byEnd(a, b));
     return { tab: "kuponlar", html: appbarRoot("Kuponlar") +
-      (topTactics().length ? '<div class="section" style="margin-top:14px"><a class="banner" href="#/taktikler"><span class="b-ic">🧠</span><span class="b-tx"><b>Kodu indirimle birleştir</b><span>Haftanın ' + topTactics().length + " akıllı alışverişi: birlikte geçerli kampanyalar</span></span>" + I.chev + "</a></div>" : "") +
+      (topTactics().length ? '<div class="section" style="margin-top:14px"><a class="banner" href="#/taktikler"><span class="b-ic">🧠</span><span class="b-tx"><b>Kodu indirimle birleştir</b><span>Günün en akıllı alışverişi: birlikte geçerli kampanyalar</span></span>' + I.chev + "</a></div>" : "") +
       '<p class="count" style="padding-top:14px"><b>' + codes.length + "</b> kupon kodu · " + brandsOf(codes).length + " mağaza. Kodu kopyala, mağazanın sepetindeki “indirim kodu” alanına yapıştır.</p>" +
       '<section class="section" style="margin-top:6px">' + secHead("Kod ile indirim", "Bitişi en yakın olan önce · favori mağazaların en üstte") +
         (codes.length ? '<div class="coupons">' + codes.map(couponCard).join("") + "</div>" : empty("🏷️", "Şu an geçerli kod yok", "Yeni kod geldiğinde burada görünecek.")) + "</section>" +
       (welcome.length ? '<section class="section">' + secHead("Yeni üyeye ve uygulamaya özel", "Kod gerekmez; üye olunca ya da uygulamada otomatik uygulanır") + list(welcome) + "</section>" : "") +
-      '<p class="note">Türkiye\'de mağazaların çoğu indirimi kod istemeden sepette otomatik uygular; bu yüzden kod sayısı sınırlıdır. Kodlar mağaza duyurularından ve kampanya derleyen sitelerden alınır; kullanım koşulu ve alt limit mağazaya göre değişir.</p>' };
+      '<p class="note">Türkiye\'de mağazaların çoğu indirimi kod istemeden sepette otomatik uygular; bu yüzden kod sayısı sınırlıdır. Kullanım koşulu ve alt limit mağazaya göre değişir.</p>' };
   }
 
   // --- Haftanın akıllı alışverişleri ---
   function scrTactics() {
     const l = topTactics(), t0 = CTX.t0, t6 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + 6);
-    return { tab: "kesfet", html: appbarBack("Akıllı alışverişler", "#/") +
-      '<div class="hello"><h2>Haftanın <span>akıllı alışverişleri</span></h2><p>' + fDay(t0) + " – " + fDay(t6) + " · " + (gender !== "all" ? GENDER_LABEL[gender] + " için" : "herkes için") + "</p></div>" +
-      (l.length ? '<div class="list" style="margin-top:14px">' + l.map(tacticRow).join("") + "</div>" : empty("🧠", "Bu hafta uygun taktik yok", "Birlikte geçerli olduğu kaynakta yazan kampanya bulunca burada göstereceğiz.")) +
+    return { tab: "kesfet", html: appbarBack("Akıllı alışveriş", "#/") +
+      '<div class="hello"><h2>Günün <span>en akıllı alışverişi</span></h2><p>' + fLong(t0) + " · " + (gender !== "all" ? GENDER_LABEL[gender] + " için" : "herkes için") + "</p></div>" +
+      (l.length ? '<div class="list" style="margin-top:14px">' + l.map(tacticRow).join("") + "</div>" : empty("🧠", "Bugün uygun öneri yok", "Birlikte geçerli kampanya bulunca burada göstereceğiz.")) +
       (!userPerks.size ? '<div class="section" style="margin-top:14px"><a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>Turkcell, Hopi, kart avantajını da kat</b><span>Seçersen, birlikte geçerli olanlar önerilere eklenir</span></span>' + I.chev + "</a></div>" : "") +
-      '<div class="why" style="margin-top:18px"><b>Nasıl seçiyoruz?</b>Yalnızca kaynağında birlikte geçerli olduğu açıkça yazan kampanyaları birleştiriyoruz (“ek indirim”, “tüm indirimlere ek” gibi). Birlikte kullanılıp kullanılamadığı belli olmayan kampanyaları asla birleştirmiyoruz. İçindeki bir kampanya bittiğinde taktik listeden kalkar. Sıralama örnek sepetteki toplam indirime göredir; 1. öneri en çok kazandıranıdır. Sana özel bölümünde seçtiğin kart ve üyeliklerden (Turkcell, Hopi…) yalnızca kaynağında “tüm indirimlere ek” yazanlar önerilere girer.</div>' +
+      '<div class="why" style="margin-top:18px"><b>Nasıl seçiyoruz?</b>Yalnızca koşullarında birlikte geçerli olduğu açıkça yazan kampanyaları birleştiriyoruz (“ek indirim”, “tüm indirimlere ek” gibi). Birlikte kullanılıp kullanılamadığı belli olmayan kampanyaları asla birleştirmiyoruz. İçindeki bir kampanya bittiğinde taktik listeden kalkar. Sıralama örnek sepetteki toplam indirime göredir; 1. öneri en çok kazandıranıdır. Sana özel bölümünde seçtiğin kart ve üyeliklerden (Turkcell, Hopi…) yalnızca koşullarında “tüm indirimlere ek” yazanlar önerilere girer.</div>' +
       '<p class="note">Hesaplar örnektir ve “varan” oranların en iyi durumunu gösterir; son tutarı mağazanın sepeti belirler.</p>' };
   }
   function scrTactic(id) {
@@ -765,8 +765,8 @@
         '<div class="info-row"><span class="k">Ürün</span><span class="v">' + esc(prodTxt) + "</span></div>" +
         '<div class="info-row"><span class="k">Cinsiyet</span><span class="v">' + esc(genTxt) + "</span></div>" +
       "</div>" +
-      '<p class="note">Koşullar ve stok mağazanın sitesinde geçerlidir; satın almadan önce kontrol et. ' + (c.type === "sezon" ? "Tarih haber kaynağına dayanır. " : "") +
-        '<a href="' + esc(src) + '" target="_blank" rel="noopener">Kaynak' + (chk ? " · " + fDay(chk) + " kontrol" : "") + "</a>" + report + "</p>" +
+      '<p class="note">Koşullar ve stok mağazanın sitesinde geçerlidir; satın almadan önce kontrol et. ' + (c.type === "sezon" ? "Başlangıç tarihi duyurulara dayanır; değişebilir. " : "") +
+        (chk ? "Son kontrol: " + fDay(chk) + ". " : "") + report + "</p>" +
       (others ? '<div class="section" style="margin-top:16px"><a class="banner" href="#/marka/' + c.brand + '">' + logoOpen(c.brand, "") + '</span><span class="b-tx"><b>Diğer ' + esc(b.name) + " kampanyaları</b><span>" + others + " kampanya daha</span></span>" + I.chev + "</a></div>" : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn line' + (isSaved ? " saved" : "") + '" data-save="' + c.key + '" aria-pressed="' + isSaved + '">' + I.heart + (isSaved ? "Kaydedildi" : "Kaydet") + "</button>" +
       '<a class="btn accent" href="' + esc(outUrl(c)) + '" target="_blank" rel="' + relOut(aff) + '" data-out="' + c.brand + '" data-ck="' + c.key + '">Mağazaya git ' + I.ext + "</a></div></div>" };
@@ -799,7 +799,7 @@
     const pages = {
       hakkinda: ["Hakkımızda",
         "<h3>Dipo nedir?</h3><p>Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmıyoruz; “Mağazaya git” seni mağazanın kendi sitesine götürür.</p>" +
-        "<h3>Veriler nereden geliyor?</h3><p>Kampanyalar markaların duyurularından, kampanya derleyen sitelerden, banka ve operatör kampanya sayfalarından ve haberlerden derlenir. Her kampanyanın altında kaynağı ve son kontrol tarihi yazar. Bitiş tarihi ya da koşulu çelişkili olan kayıtları listeye almayız.</p>" +
+        "<h3>Veriler nereden geliyor?</h3><p>Kampanyalar mağazaların, bankaların ve operatörlerin kamuya açık duyurularından derlenir. Her kampanyanın altında son kontrol tarihi yazar. Bitiş tarihi ya da koşulu çelişkili olan kayıtları listeye almayız.</p>" +
         "<h3>Doğruluk</h3><p>Mağazalar kampanyaları önceden haber vermeden değiştirebilir ya da bitirebilir. Fiyat, stok ve koşullar için son söz mağazanındır; satın almadan önce mağazanın sitesinde ya da mağazada kontrol et.</p>" +
         "<h3>Nasıl para kazanıyoruz?</h3><p>Bazı mağaza bağlantıları satış ortaklığı (affiliate) bağlantısı olabilir. Bu bağlantıdan alışveriş yaparsan mağaza bize küçük bir komisyon ödeyebilir; senin ödediğin fiyat değişmez. Hangi kampanyanın listeleneceğine ya da sıralamaya komisyon karar vermez.</p>" +
         "<h3>Markalar ve logolar</h3><p>Sitede geçen marka adları ve logoları sahiplerine aittir; yalnızca mağazayı tanımanı kolaylaştırmak için gösterilir. Logolar mağazaların kendi sitelerindeki simgelerden otomatik alınır; alınamazsa renkli harf kutusu görünür. Dipo listelenen markalarla resmi bir bağa sahip değildir. Logosunun kaldırılmasını isteyen marka bize ulaşırsa kaldırırız.</p>" +
@@ -811,7 +811,7 @@
         "<h3>Çerezler</h3><p>" + (SITE.ga4 ? "Yalnızca izin verirsen, siteyi geliştirmek için Google Analytics ile anonim kullanım istatistikleri (hangi sayfaların açıldığı, mağaza bağlantılarına kaç kez tıklandığı gibi) toplanır ve bunun için Google çerezleri kullanılır. İzin vermezsen bu çerezler yüklenmez. Kararını değiştirmek için Profil'den tercihlerini silebilirsin." : "Kendi çerezimizi kullanmıyoruz ve reklam ya da analiz amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Mağaza logoları Google'ın site simgesi hizmeti üzerinden yüklenir. Bu sırada tarayıcın, her internet isteğinde olduğu gibi, Google'a IP adresi gibi teknik bilgileri iletir; kimliğini ya da tercihlerini göndermeyiz.</p>" : "") +
         "<h3>Barındırma</h3><p>Site GitHub Pages üzerinde yayınlanır. GitHub, güvenlik amacıyla ziyaretçilerin IP adresi gibi teknik kayıtlarını tutabilir; bu kayıtlar GitHub'ın gizlilik bildirimine tabidir.</p>" +
-        "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” ya da “Kaynak” bağlantılarıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
+        "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
         "<h3>Takvim hatırlatmaları</h3><p>“Hatırlat” düğmesi, kampanya tarihini senin takvim uygulamana ekler. Hatırlatma senin takviminde tutulur; biz göremeyiz.</p>" +
         (SITE.email ? '<h3>İletişim</h3><p><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       kosullar: ["Kullanım koşulları",
@@ -897,7 +897,7 @@
     return { parts: path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } }), params: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
 
-  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", taktikler:"Haftanın akıllı alışverişleri", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
+  const TITLES = { kategoriler:"Kategoriler", magazalar:"Mağazalar", kuponlar:"İndirim kodları ve kuponlar", taktikler:"Günün en akıllı alışverişi", taktik:"Akıllı alışveriş", "sana-ozel":"Sana özel", favoriler:"Favoriler", ara:"Ara", kampanyalar:"Tüm kampanyalar", takvim:"İndirim takvimi", profil:"Profilim", hakkinda:"Hakkımızda", gizlilik:"Gizlilik", kosullar:"Kullanım koşulları" };
   function render(opts) {
     refresh();
     const { parts, params } = parse(location.hash);
