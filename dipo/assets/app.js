@@ -518,7 +518,7 @@
     const t0 = today0();
     return CARD_DEALS.filter(d => d.perk === k && parseDay(d.start) <= t0 && parseDay(d.end) >= t0);
   }
-  function dealCard(d) {
+  function cardDealBox(d) {
     const e = parseDay(d.end), left = Math.round((e - today0()) / 864e5);
     return '<div class="cdeal"><div class="cd-top"><span class="cd-tag">Kart ödülü · tüm mağazalar</span><span class="cd-when' + (left <= 3 ? " hot" : "") + '">' +
       (left === 0 ? "Bugün bitiyor" : left + " gün kaldı · " + e.getDate() + " " + MONTHS[e.getMonth()]) + "</span></div>" +
@@ -535,7 +535,7 @@
       const deals = dealsFor(k);
       return '<section class="section">' + secHead(esc(PERKS[k].name) + (PERKS[k].sub ? ' <span class="muted" style="font-size:15px;font-weight:600">' + esc(PERKS[k].sub) + "</span>" : ""), (l.length ? l.length + " mağaza kampanyası" : deals.length ? "" : "0 kampanya") + (deals.length ? (l.length ? " + " : "") + deals.length + " kart ödülü" : "") + (k === preview ? " · önizleme" : "")) +
         (k === preview ? '<div class="pad" style="margin-bottom:10px"><button class="btn block accent" data-perk="' + k + '">' + esc(PERKS[k].name) + " — profilime ekle</button></div>" : "") +
-        deals.map(dealCard).join("") +
+        deals.map(cardDealBox).join("") +
         (l.length ? list(l) : deals.length ? '<p class="note" style="margin-top:10px">Bu karta özel mağaza kampanyası şu an yok; yukarıdaki ödül, mağazanın kendi indirimiyle birlikte de kazanılabilir.</p>'
           : empty("🕊️", "Şu an aktif kampanya yok", "Yeni kampanya geldiğinde burada görünecek.")) + "</section>";
     }).join("");
