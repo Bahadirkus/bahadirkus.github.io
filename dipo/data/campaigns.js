@@ -160,6 +160,7 @@ window.BRANDS = {
   kemaltanca: { name:"Kemal Tanca",          kind:"ayakkabi", url:"https://www.kemaltanca.com.tr",        color:"#8b1d2c", src:SRC+"kemal-tanca-indirim-kodu",  checked:"2026-12-13" },
   converse:   { name:"Converse",             kind:"ayakkabi", url:"https://www.converse.com.tr",          color:"#18181b", src:SRC+"converse-indirim-kodu",     checked:"2026-12-13" },
   /* Spor */
+  uspolo:     { name:"U.S. Polo Assn.",      kind:"giyim",    url:"https://tr.uspoloassn.com",            color:"#0b2545", src:SRC+"us-polo-assn-indirim-kodu", checked:"2026-12-13", logo:"uspoloassn.com" },
   sportive:   { name:"Sportive",             kind:"spor",     url:"https://www.sportive.com.tr",          color:"#e4002b", src:SRC+"sportive-indirim-kodu",     checked:"2026-12-13" },
   nike:       { name:"Nike",                 kind:"spor",     url:"https://www.nike.com/tr/",             color:"#111111", src:SRC+"nike-indirim-kodu",         checked:"2026-12-12" },
   adidas:     { name:"adidas",               kind:"spor",     url:"https://www.adidas.com.tr",            color:"#27272a", src:SRC+"adidas-indirim-kodu",       checked:"2026-12-13" },
@@ -572,6 +573,15 @@ window.CAMPAIGNS = [
   /* --- Maximum (İş Bankası) --- */
   { brand:"mavi", title:"Mavi mağazalarındaki alışverişlerde 500 TL'ye varan MaxiPuan", badge:"500 TL'ye varan puan", pct:0, type:"kart", perk:["maximum"], gen:ALL, prod:["genel"], channel:"magaza", end:"2026-12-26" },
   { brand:"mavi", title:"Maximum kartlara peşin fiyatına 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2027-02-28" },
+  { brand:"uspolo", title:"Seçili kadın elbiselerinde sepette %65'e varan indirim", badge:"%65'e varan", pct:65, type:"indirim", gen:K, prod:["elbise"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"uspolo", title:"Seçili erkek montlarında %65'e varan indirim", badge:"%65'e varan", pct:65, type:"indirim", gen:E, prod:["mont"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"uspolo", title:"Seçili çocuk sweatshirtlerinde %63'e varan indirim", badge:"%63'e varan", pct:63, type:"indirim", gen:C, prod:["sweat"], channel:"belirsiz", end:"2026-12-22" },
+  { brand:"uspolo", title:"GIFT an ICON ürünlerinde %60'a varan indirim", badge:"%60'a varan", pct:60, type:"indirim", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-27" },
+  { brand:"uspolo", title:"2.500 TL ve üzeri alışverişe 225 TL indirim", badge:"225 TL", pct:0, type:"kupon", code:"IND225TL", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-31" },
+  { brand:"uspolo", title:"Yeni üyeye ilk alışverişte 2.000 TL üzeri 200 TL indirim (iletişim izni gerekir)", badge:"200 TL", pct:0, type:"kupon", code:"US1890", gen:ALL, prod:["genel"], channel:"online", end:"2026-12-22" },
+  { brand:"uspolo", title:"Mobil uygulamada 2.000 TL ve üzeri alışverişe 100 TL indirim", badge:"100 TL", pct:0, type:"kupon", code:"APP100", gen:ALL, prod:["genel"], channel:"uygulama", end:"2026-12-30" },
+  { brand:"uspolo", title:"Zubizu üyelerine 3.000 TL ve üzeri alışverişte 300 TL indirim (tüm indirimlerden sonra)", badge:"300 TL", pct:0, type:"kart", perk:["zubizu"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
+  { brand:"uspolo", title:"BonusFlaş ile 7.000 TL ve üzeri alışverişe 600 TL bonus", badge:"600 TL bonus", pct:0, type:"kart", perk:["bonus"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
   { brand:"sportive", title:"Maximum kartlara vade farksız 6 taksit", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"belirsiz", end:"2027-02-28" },
   { brand:"decathlon", title:"Maximum, Maximiles ve Privia kartlara 6 taksit (mağaza, site ve uygulama)", badge:"6 taksit", pct:0, type:"taksit", perk:["maximum"], gen:ALL, prod:["genel"], channel:"her_ikisi", end:"2026-12-31" },
   /* --- QNB --- */
