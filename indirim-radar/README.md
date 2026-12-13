@@ -1,7 +1,14 @@
-# İndirim Radarı
+# Dipo · Fiyatın dibi Dipo'da
 
 Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek ekranda toplayan mobil öncelikli web uygulaması.
 Canlı: https://bahadirkus.github.io/indirim-radar/
+
+## Marka
+- Ad: **Dipo** · slogan: *Fiyatın dibi Dipo'da.*
+- Renk: `#d6143f` (kırmızı), `#141417` (koyu)
+- `assets/logo.svg` (yazı logo, i noktası aşağı ok), `assets/logo-white.svg` (koyu zemin), `assets/favicon.svg` (uygulama simgesi)
+- PNG: `icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`
+- `assets/og-image.png` (1200×630): WhatsApp / Instagram / X'te link önizlemesi
 
 ## Ekranlar
 - **Karşılama** (2 adım, ikisinde de "Geç"): kimin için + kart/operatör/üyelik seçimi

@@ -1,5 +1,5 @@
 /*
-  İndirim Radarı — kampanya verisi
+  Dipo — kampanya verisi
   Son toplama: 13 Aralık 2026
   Kural: Bitiş tarihi veya koşulu çelişkili olan, ya da bitiş tarihi olmayan kayıtlar eklenmez.
 
@@ -26,7 +26,7 @@
 window.DATA_UPDATED = "2026-12-13";
 
 window.SITE = {
-  name: "İndirim Radarı",
+  name: "Dipo",
   email: "",        // iletişim e-postası — doldurulunca İletişim ve "Hata bildir" görünür
   ga4: "",          // Google Analytics 4 ölçüm kimliği (G-XXXX) — doldurulunca çerez onayı çıkar
   logos: true       // mağaza logoları (mağazanın kendi site simgesi); false yapılırsa harf kutuları kalır

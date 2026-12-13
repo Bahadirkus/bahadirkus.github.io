@@ -1,4 +1,4 @@
-/* İndirim Radarı — mobil öncelikli arayüz
+/* Dipo — mobil öncelikli arayüz
    Kurallar: dokunulan her öğe en az 44px (ana düğmeler 48–52px), gövde yazısı 16px,
    form alanları 16px (iOS'ta otomatik yakınlaşmayı önler), ana işlemler ekranın altında. */
 :root{
@@ -41,9 +41,7 @@ svg{display:block}
 .appbar-in{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 4px 0 8px}
 .appbar h1{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
 .appbar .brandmark{flex:1;display:flex;align-items:center;gap:9px;padding-left:6px;min-height:48px}
-.brandmark .bm{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
-.brandmark b{font-size:18px;letter-spacing:-.02em}
-.brandmark b span{color:var(--accent)}
+.brandmark .wm{height:30px;width:auto}
 .icon-btn{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex-shrink:0}
 .icon-btn:active{background:#efefeb}
 .icon-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -314,6 +312,8 @@ body.sheet-open{overflow:hidden}
 .legal h3{margin:22px 0 6px;font-size:17px}
 .legal p{margin:0;font-size:15.5px;color:var(--ink-2);line-height:1.6}
 .legal a{color:var(--accent);font-weight:600}
+.foot-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px 16px 0;color:var(--muted);font-size:14px;font-weight:600}
+.foot-brand img{height:22px;width:auto;opacity:.85}
 .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;margin:10px 16px 0}
 .foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 
@@ -339,7 +339,7 @@ body.sheet-open{overflow:hidden}
 .skip{min-height:48px;padding:0 16px;font-weight:700;color:var(--ink-2);font-size:16px}
 .onb-body{flex:1;padding:8px 0 24px}
 .onb-hero{padding:8px 24px 0}
-.onb-hero .bm{width:64px;height:64px;border-radius:18px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:32px}
+.onb-hero .bm{width:64px;height:64px;border-radius:16px;display:block;box-shadow:0 8px 20px rgba(214,20,63,.22)}
 .onb-hero h1{margin:18px 0 8px;font-size:30px;line-height:1.12;letter-spacing:-.03em}
 .onb-hero p{margin:0;color:var(--ink-2);font-size:16px}
 .onb-points{margin:18px 24px 0;padding:0;list-style:none}

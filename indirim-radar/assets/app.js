@@ -1,4 +1,4 @@
-/* İndirim Radarı — mobil uygulama
+/* Dipo — mobil uygulama
    Ekranlar: Karşılama (2 adım) · Keşfet · Kategoriler · Kategori · Mağazalar · Mağaza · Sana özel ·
              Favoriler · Arama · Tüm kampanyalar · Kampanya detayı · İndirim takvimi · Profil ·
              Hakkımızda · Gizlilik · Kullanım koşulları
@@ -7,7 +7,7 @@
   "use strict";
 
   /* ================= Veri ================= */
-  const SITE = Object.assign({ name: "İndirim Radarı", email: "", ga4: "", logos: true }, window.SITE || {});
+  const SITE = Object.assign({ name: "Dipo", email: "", ga4: "", logos: true }, window.SITE || {});
   const BRANDS = window.BRANDS || {};
   const RAW = window.CAMPAIGNS || [];
   const PRODUCTS = window.PRODUCTS || [];
@@ -246,7 +246,7 @@
   /* ================= Bileşenler ================= */
   function appbarRoot(title, extra) {
     return '<header class="appbar"><div class="appbar-in">' +
-      (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="İndirim Radarı ana sayfa"><span class="bm">%</span><b>İndirim<span>Radarı</span></b></a>') +
+      (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipo ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipo" width="72" height="39"></a>') +
       (extra || "") +
       '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a></div>" +
       '<div class="appbar-sub"><a class="search-pill" href="#/ara">' + I.search + "<span>Mont, bot, takı, mağaza ara…</span></a></div></header>";
@@ -331,7 +331,7 @@
       '<button class="star-btn bell on" data-watch="' + k + '" aria-pressed="true" aria-label="' + esc(p.name) + ' takibini bırak">' + I.bell + "</button></div>";
   }
   function footerLinks() {
-    return '<nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
+    return '<div class="foot-brand"><img src="assets/logo.svg" alt="Dipo" width="52" height="28"><span>Fiyatın dibi Dipo\'da.</span></div><nav class="foot-links" aria-label="Site bilgileri"><a href="#/hakkinda">Hakkımızda</a><a href="#/gizlilik">Gizlilik</a><a href="#/kosullar">Kullanım koşulları</a></nav>';
   }
 
   /* ================= Ekranlar ================= */
@@ -350,7 +350,7 @@
     const brandN = brandsOf(ITEMS).length;
     return { noTab: true, noBar: true, html:
       '<div class="onb"><div class="onb-top"><div class="dots" aria-label="Adım 1 / 2"><i class="on"></i><i></i></div><button class="skip" data-finish="skip">Geç</button></div>' +
-      '<div class="onb-body"><div class="onb-hero"><div class="bm">%</div><h1>Giyimden takıya, indirimler tek yerde</h1><p>' + brandN + ' mağazanın güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu gör.</p></div>' +
+      '<div class="onb-body"><div class="onb-hero"><img class="bm" src="assets/favicon.svg" alt="" width="64" height="64"><h1>Giyimden takıya, indirimler tek yerde</h1><p>' + brandN + ' mağazanın güncel kampanyaları. Ne almak istediğini seç, nerede indirimde olduğunu gör.</p></div>' +
       '<ul class="onb-points"><li><span>🧥</span>Ürüne göre: mont, bot, takı, parfüm…</li><li><span>📅</span>Ne zaman bitiyor, ne zaman başlıyor; takvimine hatırlatma</li><li><span>💳</span>Kartına ve operatörüne özel indirimler</li></ul>' +
       '<div class="onb-q">Kimin için bakıyorsun?</div><div class="options">' +
       GENDERS.map(([k, l, e]) => '<button class="opt' + (gender === k && onboarded ? " on" : "") + '" data-onb-gender="' + k + '"><span class="e">' + e + "</span>" + l + "</button>").join("") +
@@ -774,11 +774,11 @@
     const upd = "13 Aralık 2026";
     const pages = {
       hakkinda: ["Hakkımızda",
-        "<h3>İndirim Radarı nedir?</h3><p>Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmıyoruz; “Mağazaya git” seni mağazanın kendi sitesine götürür.</p>" +
+        "<h3>Dipo nedir?</h3><p>Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek yerde toplayan bağımsız bir rehberdir. Ürün satmıyoruz; “Mağazaya git” seni mağazanın kendi sitesine götürür.</p>" +
         "<h3>Veriler nereden geliyor?</h3><p>Kampanyalar markaların duyurularından, kampanya derleyen sitelerden, banka ve operatör kampanya sayfalarından ve haberlerden derlenir. Her kampanyanın altında kaynağı ve son kontrol tarihi yazar. Bitiş tarihi ya da koşulu çelişkili olan kayıtları listeye almayız.</p>" +
         "<h3>Doğruluk</h3><p>Mağazalar kampanyaları önceden haber vermeden değiştirebilir ya da bitirebilir. Fiyat, stok ve koşullar için son söz mağazanındır; satın almadan önce mağazanın sitesinde ya da mağazada kontrol et.</p>" +
         "<h3>Nasıl para kazanıyoruz?</h3><p>Bazı mağaza bağlantıları satış ortaklığı (affiliate) bağlantısı olabilir. Bu bağlantıdan alışveriş yaparsan mağaza bize küçük bir komisyon ödeyebilir; senin ödediğin fiyat değişmez. Hangi kampanyanın listeleneceğine ya da sıralamaya komisyon karar vermez.</p>" +
-        "<h3>Markalar ve logolar</h3><p>Sitede geçen marka adları ve logoları sahiplerine aittir; yalnızca mağazayı tanımanı kolaylaştırmak için gösterilir. Logolar mağazaların kendi sitelerindeki simgelerden otomatik alınır; alınamazsa renkli harf kutusu görünür. İndirim Radarı listelenen markalarla resmi bir bağa sahip değildir. Logosunun kaldırılmasını isteyen marka bize ulaşırsa kaldırırız.</p>" +
+        "<h3>Markalar ve logolar</h3><p>Sitede geçen marka adları ve logoları sahiplerine aittir; yalnızca mağazayı tanımanı kolaylaştırmak için gösterilir. Logolar mağazaların kendi sitelerindeki simgelerden otomatik alınır; alınamazsa renkli harf kutusu görünür. Dipo listelenen markalarla resmi bir bağa sahip değildir. Logosunun kaldırılmasını isteyen marka bize ulaşırsa kaldırırız.</p>" +
         (SITE.email ? '<h3>İletişim</h3><p>Öneri, hata bildirimi ya da kampanya eklemek için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
         "<p>Son güncelleme: " + upd + "</p>" +
@@ -792,7 +792,7 @@
         (SITE.email ? '<h3>İletişim</h3><p><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       kosullar: ["Kullanım koşulları",
         "<p>Son güncelleme: " + upd + "</p>" +
-        "<h3>Bilgilendirme amaçlıdır</h3><p>İndirim Radarı'ndaki kampanya bilgileri bilgilendirme amaçlıdır ve kamuya açık kaynaklardan derlenir. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" +
+        "<h3>Bilgilendirme amaçlıdır</h3><p>Dipo'daki kampanya bilgileri bilgilendirme amaçlıdır ve kamuya açık kaynaklardan derlenir. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" +
         "<h3>Garanti yoktur</h3><p>Bilgilerin doğru ve güncel olması için özen gösteririz, ancak eksiksiz ya da hatasız olduğunu garanti etmeyiz. Kupon kodlarının çalışması, kampanyanın mağazanın tüm şubelerinde geçerli olması ya da ürünün stokta bulunması garanti edilmez.</p>" +
         "<h3>Alışveriş mağaza ile yapılır</h3><p>Satın alma, iade, değişim ve teslimat dahil tüm işlemler ilgili mağaza ile senin aranda gerçekleşir. Bu işlemlerden doğan uyuşmazlıklarda taraf değiliz.</p>" +
         "<h3>Değişiklikler</h3><p>Bu koşulları ve siteyi önceden haber vermeden güncelleyebiliriz. Güncel metin her zaman bu sayfadadır.</p>"]
@@ -813,8 +813,8 @@
   function icsFor(c, r) {
     const url = siteUrl() + "#/kampanya/" + c.key, n = new Date();
     const stamp = n.getUTCFullYear() + p2(n.getUTCMonth() + 1) + p2(n.getUTCDate()) + "T" + p2(n.getUTCHours()) + p2(n.getUTCMinutes()) + p2(n.getUTCSeconds()) + "Z";
-    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Indirim Radari//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
-      "UID:" + c.key + "-" + isoDay(r.date) + "@indirimradari", "DTSTAMP:" + stamp,
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dipo//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+      "UID:" + c.key + "-" + isoDay(r.date) + "@dipo", "DTSTAMP:" + stamp,
       "DTSTART:" + icsLocal(r.date, r.hour, 0), "DTEND:" + icsLocal(r.date, r.hour, 30),
       "SUMMARY:" + icsEsc(r.title + " · " + c.badge), "DESCRIPTION:" + icsEsc(c.title + "\n" + url), "URL:" + url,
       "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(r.title), "TRIGGER:-PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
@@ -899,7 +899,7 @@
       case "hakkinda": case "gizlilik": case "kosullar": r = scrInfo(parts[0]); break;
       default: r = scrNotFound();
     }
-    document.title = (title || TITLES[parts[0]] || "Giyim, ayakkabı ve takı indirimleri tek yerde") + " · İndirim Radarı";
+    document.title = (title || TITLES[parts[0]] || "Giyim, ayakkabı ve takı indirimleri tek yerde") + " · Dipo";
     const app = document.getElementById("app");
     app.innerHTML = r.html;
     app.classList.toggle("no-tabbar", !!r.noTab);
@@ -1065,14 +1065,14 @@
     if (!c) return;
     const w = whenText(c).t;
     track("share", { content_type: "campaign", item_id: c.key });
-    share(c.b.name + " · " + c.badge, c.b.name + ": " + c.title + " (" + w + ")", siteUrl() + "#/kampanya/" + c.key);
+    share(c.b.name + " · " + c.badge, c.b.name + ": " + c.title + " (" + w + ") · Dipo'da gördüm", siteUrl() + "#/kampanya/" + c.key);
   }
   function shareList() {
     const l = [...saved].map(k => BYKEY[k]).filter(c => c && c.st.kind !== "expired").sort(byEnd);
     if (!l.length) return;
     const text = "İndirim listem:\n" + l.map(c => "• " + c.b.name + " — " + c.badge + " — " + whenText(c).t).join("\n");
     track("share", { content_type: "list" });
-    share("İndirim listem", text, siteUrl());
+    share("Dipo · indirim listem", text, siteUrl());
   }
 
   let toastT;
