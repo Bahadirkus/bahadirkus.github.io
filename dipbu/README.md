@@ -1,14 +1,18 @@
-# Dipo · Fiyatın dibi Dipo'da
+# Dipbu · Fiyatın dibi bu
 
 Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek ekranda toplayan mobil öncelikli web uygulaması.
-Canlı: https://bahadirkus.github.io/dipo/
+Canlı: https://bahadirkus.github.io/dipbu/
 
 ## Marka
-- Ad: **Dipo** · slogan: *Fiyatın dibi Dipo'da.*
+- Ad: **Dipbu** · slogan: *Fiyatın dibi bu.*
 - Renk: `#d6143f` (kırmızı), `#141417` (koyu)
-- `assets/logo.svg` (yazı logo, i noktası aşağı ok), `assets/logo-white.svg` (koyu zemin), `assets/favicon.svg` (uygulama simgesi)
+- `assets/logo.svg` (yazı logo, Outfit yazı tipinden vektör; i'nin noktası aşağı ok = fiyatın dibi), `assets/logo-white.svg` (koyu zemin), `assets/favicon.svg` (uygulama simgesi: kırmızı kare, beyaz d + ok)
 - PNG: `icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`
 - `assets/og-image.png` (1200×630): WhatsApp / Instagram / X'te link önizlemesi
+
+## Otomatik güncelleme
+- Kurallar: `UPDATE.md`. Doğrulama: `node tools/validate.js` (hata varsa yayınlanmaz).
+- Sıklık: `SITE.updateEveryDays` (1–7) ve zamanlanmış görevin takvimi birlikte değiştirilir.
 
 ## Ekranlar
 - **Karşılama** (2 adım, ikisinde de "Geç"): kimin için + kart/operatör/üyelik seçimi

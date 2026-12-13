@@ -1,7 +1,7 @@
-/* Dipo service worker
+/* Dipbu service worker
    Kural: önce ağ (her zaman en güncel kampanya), ağ yoksa son kaydedilen kopya.
    Böylece eski veri yalnızca internet olmadığında gösterilir. */
-const CACHE = "dipo-v1";
+const CACHE = "dipbu-v1";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "assets/style.css", "assets/app.js", "data/campaigns.js",
   "assets/logo.svg", "assets/favicon.svg", "assets/icon-192.png"];
 

@@ -1,5 +1,5 @@
 /*
-  Dipo — kampanya verisi
+  Dipbu — kampanya verisi
   Son toplama: 13 Aralık 2026
   Kural: Bitiş tarihi veya koşulu çelişkili olan, ya da bitiş tarihi olmayan kayıtlar eklenmez.
 
@@ -26,9 +26,10 @@
 window.DATA_UPDATED = "2026-12-13";
 
 window.SITE = {
-  name: "Dipo",
+  name: "Dipbu",
   email: "",        // iletişim e-postası — doldurulunca İletişim ve "Hata bildir" görünür
   ga4: "",          // Google Analytics 4 ölçüm kimliği (G-XXXX) — doldurulunca çerez onayı çıkar
+  updateEveryDays: 1, // kampanyalar kaç günde bir yenileniyor (1–7). Otomatik güncelleme sıklığıyla aynı tutulmalı; "eski veri" uyarısı buna göre çıkar
   logos: true       // mağaza logoları (mağazanın kendi site simgesi); false yapılırsa harf kutuları kalır
 };
 

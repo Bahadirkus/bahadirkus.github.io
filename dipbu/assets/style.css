@@ -1,4 +1,4 @@
-/* Dipo — mobil öncelikli arayüz
+/* Dipbu — mobil öncelikli arayüz
    Kurallar: dokunulan her öğe en az 44px (ana düğmeler 48–52px), gövde yazısı 16px,
    form alanları 16px (iOS'ta otomatik yakınlaşmayı önler), ana işlemler ekranın altında. */
 :root{
@@ -41,7 +41,7 @@ svg{display:block}
 .appbar-in{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 4px 0 8px}
 .appbar h1{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
 .appbar .brandmark{flex:1;display:flex;align-items:center;gap:9px;padding-left:6px;min-height:48px}
-.brandmark .wm{height:30px;width:auto}
+.brandmark .wm{height:28px;width:auto;display:block}
 .icon-btn{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex-shrink:0}
 .icon-btn:active{background:#efefeb}
 .icon-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -330,7 +330,7 @@ body.sheet-open{overflow:hidden}
 .legal p{margin:0;font-size:15.5px;color:var(--ink-2);line-height:1.6}
 .legal a{color:var(--accent);font-weight:600}
 .foot-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px 16px 0;color:var(--muted);font-size:14px;font-weight:600}
-.foot-brand img{height:22px;width:auto;opacity:.85}
+.foot-brand img{height:20px;width:auto;opacity:.9}
 .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;margin:10px 16px 0}
 .foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 
