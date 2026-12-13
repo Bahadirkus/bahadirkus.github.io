@@ -85,8 +85,8 @@ window.PERK_GROUPS = [
     { k:"hopi",       name:"Hopi",        sub:"Paracık" },
     { k:"zubizu",     name:"Zubizu" } ] },
   { k:"durum", name:"Öğrenci / meslek", items:[
-    { k:"ogrenci",    name:"Öğrenciyim" },
-    { k:"ogretmen",   name:"Öğretmenim" } ] }
+    { k:"ogrenci",    name:"Öğrenci" },
+    { k:"ogretmen",   name:"Öğretmen" } ] }
 ];
 
 /* Kart ödülleri: mağazaya değil sektöre verilen banka kampanyaları.

@@ -116,7 +116,8 @@
 
   /* ================= Yardımcılar ================= */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
-  const norm = s => String(s).toLocaleLowerCase("tr-TR");
+  const TRMAP = { "ı":"i","ş":"s","ğ":"g","ü":"u","ö":"o","ç":"c","â":"a","î":"i","û":"u" };
+  const norm = s => String(s).toLocaleLowerCase("tr-TR").replace(/[ışğüöçâîû]/g, ch => TRMAP[ch]).replace(/['’`]/g, "");
   /* Mağaza logosu: mağazanın kendi site simgesi (Google simge hizmeti). Yüklenemez ya da çok küçükse renkli harf kutusu kalır. */
   const logoState = {};   // alan adı → "ok" | "bad"
   const logoDomain = k => { const b = BRANDS[k]; if (!b) return ""; if (b.logo) return b.logo; try { return new URL(b.url).hostname.replace(/^(www2?|shop|tr)\./, ""); } catch (e) { return ""; } };
@@ -249,8 +250,9 @@
     return '<header class="appbar"><div class="appbar-in">' +
       (title ? "<h1>" + esc(title) + "</h1>" : '<a class="brandmark" href="#/" aria-label="Dipo ana sayfa"><img class="wm" src="assets/logo.svg" alt="Dipo" width="72" height="39"></a>') +
       (extra || "") +
+      (title && title !== "Kategoriler" ? '<a class="icon-btn" href="#/ara" aria-label="Ara">' + I.search + "</a>" : "") +
       '<a class="icon-btn" href="#/profil" aria-label="Profilim">' + I.user + "</a></div>" +
-      '<div class="appbar-sub"><a class="search-pill" href="#/ara">' + I.search + "<span>Mont, bot, takı, mağaza ara…</span></a></div></header>";
+      (title && title !== "Kategoriler" ? "" : '<div class="appbar-sub"><a class="search-pill" href="#/ara">' + I.search + "<span>Mont, bot, takı, mağaza ara…</span></a></div>") + "</header>";
   }
   function appbarBack(title, parent, actions) {
     return '<header class="appbar"><div class="appbar-in">' +
@@ -285,7 +287,7 @@
     const o = opts || {}, w = whenText(c);
     return '<a class="deal" href="#/kampanya/' + c.key + '">' +
       (o.noLogo ? "" : logoOpen(c.brand, "") + "</span>") +
-      '<span class="d-main"><span class="d-brand"><span class="nm">' + esc(c.b.name) + "</span>" + tagFor(c) + "</span>" +
+      '<span class="d-main">' + (o.noLogo ? (tagFor(c) ? '<span class="d-brand">' + tagFor(c) + "</span>" : "") : '<span class="d-brand"><span class="nm">' + esc(c.b.name) + "</span>" + tagFor(c) + "</span>") +
       '<span class="d-title">' + esc(c.title) + "</span>" +
       '<span class="d-when ' + w.cls + '">' + w.t + (o.extra ? " · " + o.extra : "") + "</span></span>" +
       '<span class="d-side"><span class="d-badge">' + esc(c.badge) + "</span>" + I.chev + "</span></a>";
@@ -313,9 +315,9 @@
   }
   function perkChips(selected, attr, withCount) {
     return PERK_GROUPS.map(g => '<div class="pgroup"><div class="pg-title">' + esc(g.name) + '</div><div class="pchips">' + g.items.map(i => {
-      const n = withCount ? ITEMS.filter(c => isLive(c) && genOK(c) && (c.perk || []).includes(i.k)).length : null;
+      const n = withCount ? ITEMS.filter(c => isLive(c) && genOK(c) && (c.perk || []).includes(i.k)).length + dealsFor(i.k).length : null;
       return '<button class="pchip' + (selected.has(i.k) ? " on" : "") + '" ' + attr + '="' + i.k + '" aria-pressed="' + selected.has(i.k) + '"><span class="ck"></span><span class="pc-t"><span class="pc-n">' + esc(i.name) + "</span>" +
-        (i.sub ? '<span class="pc-s">' + esc(i.sub) + "</span>" : "") + "</span>" + (n != null ? '<span class="pc-c">' + n + "</span>" : "") + "</button>";
+        (i.sub || n != null ? '<span class="pc-s">' + esc(i.sub || "") + (n != null ? '<span class="pc-k">' + (n ? "<b>" + n + " kampanya</b>" : "şu an yok") + "</span>" : "") + "</span>" : "") + "</span></button>";
     }).join("") + "</div></div>").join("");
   }
   const perkCount = () => ITEMS.filter(c => isLive(c) && genOK(c) && c.perk && c.perk.some(p => userPerks.has(p))).length;
@@ -359,6 +361,8 @@
   }
 
   // --- Keşfet ---
+  const dataAge = () => window.DATA_UPDATED ? Math.round((today0() - parseDay(window.DATA_UPDATED)) / 864e5) : 0;
+  const freshText = () => { const a = dataAge(); return a <= 0 ? "bugün güncellendi" : a === 1 ? "dün güncellendi" : a + " gün önce güncellendi"; };
   function scrHome() {
     const live = ITEMS.filter(c => isLive(c) && vis(c));
     const ending = live.filter(c => c.st.kind === "active" && c.st.daysLeft <= 1).sort((a, b) => (favs.has(b.brand) - favs.has(a.brand)) || byPct(a, b));
@@ -400,16 +404,17 @@
     }
 
     return { tab: "kesfet", html: appbarRoot("") +
-      '<div class="hello"><h2>Ne almak <span>istiyorsun?</span></h2><p>' + live.length + " aktif kampanya · " + brandsOf(live).length + " mağaza" +
+      '<div class="hello"><h2>Ne almak <span>istiyorsun?</span></h2><p>' + live.length + " aktif kampanya · " + brandsOf(live).length + " mağaza · " + freshText() +
         (favNew ? ' · <b class="hl">favori mağazalarında ' + favNew + " yeni</b>" : fresh.length ? ' · <b class="hl">son ziyaretinden beri ' + fresh.length + " yeni</b>" : "") + "</p></div>" +
+      (dataAge() >= 3 ? '<div class="warn-box">Kampanyalar en son ' + dataDate() + " tarihinde kontrol edildi. Bazıları bitmiş olabilir; satın almadan önce mağazada doğrula.</div>" : "") +
       quick +
       (watchList.length ? '<section class="section" style="margin-top:12px">' + secHead("Takip ettiklerin", "Her açışta önce bunlar", "#/favoriler?s=urun", "Düzenle") + '<div class="list">' + watchList.map(watchRow).join("") + "</div></section>" : "") +
       '<section class="section" style="margin-top:' + (watchList.length ? "26px" : "6px") + '"><div class="tiles">' + tiles + "</div></section>" +
       (tactics.length ? '<section class="section">' + secHead("Haftanın akıllı alışverişleri", (tactics.length < 3 ? tactics.length + " öneri · bu hafta birlikte geçerli kampanya bu kadar" : "En çok kazandıran 3 öneri · birlikte geçerli kampanyalarla"), "#/taktikler", "Nasıl?") + '<div class="list">' + tactics.map(tacticRow).join("") + "</div></section>" : "") +
       (!watchList.length && !load("ir-hint", false) ? '<div class="hint"><span class="b-ic">🔔</span><span class="b-tx"><b>Aradığın ürünü takip et</b><span>Bir kategoriyi açıp “Takip et”e dokun; her girişte en üstte, yenileriyle birlikte görünsün.</span></span><button class="hint-x" data-hide-hint aria-label="İpucunu kapat">×</button></div>' : "") +
       '<section class="section">' +
-        '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>' + (userPerks.size ? (pc ? pc + " kampanya" : "") + (pc && udeals ? " + " : "") + (udeals ? udeals + " kart ödülü" : "") + (pc || udeals ? " sana özel" : "Sana özel kampanyalar") : "Kartına ve operatörüne özel") + "</b><span>" + (userPerks.size ? "Seçtiğin kart ve üyeliklerle geçenler" : "Bonus, Paraf, Bankkart, Turkcell, Hopi… Seç, sana geçenleri gör") + "</span></span>" + I.chev + "</a>" +
-        '<a class="banner" href="#/sana-ozel?goster=ogrenci"><span class="b-ic">🎓</span><span class="b-tx"><b>Öğrenci ve öğretmen indirimleri</b><span>edu.tr e-postan ya da öğretmen kartınla</span></span>' + I.chev + "</a></section>" +
+        '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>' + (userPerks.size ? (pc ? pc + " kampanya" : "") + (pc && udeals ? " + " : "") + (udeals ? udeals + " kart ödülü" : "") + (pc || udeals ? " sana özel" : "Sana özel kampanyalar") : "Kartına ve operatörüne özel") + "</b><span>" + (userPerks.size ? "Seçtiğin kart ve üyeliklerle geçenler" : "Banka kartı, Turkcell, Hopi, öğrenci… Seç, sana geçenleri gör") + "</span></span>" + I.chev + "</a>" +
+        "</section>" +
       (fresh.length ? '<section class="section">' + secHead("Yeni eklenenler", "Son ziyaretinden beri listeye girenler", "#/kampanyalar?t=new", "Tümü") + '<div class="rail">' + fresh.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
       (ending.length ? '<section class="section">' + secHead("Kaçırma, bitiyor", ending.length + " kampanya bugün ya da yarın bitiyor", "#/kampanyalar?t=week", "Bu hafta") + '<div class="rail">' + ending.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
       (season.length ? '<section class="section">' + secHead("Sezon indirimleri", "Duyurulan başlangıç tarihleri", "#/takvim", "Takvim") + '<div class="list">' + seasonGroups(season).map(g => g.length === 1 ? seasonRow(g[0]) : seasonGroupRow(g)).join("") + "</div></section>" : "") +
@@ -469,6 +474,7 @@
     return '<div class="seg" role="tablist" aria-label="Göz at"><a class="seg-b' + (on === "urun" ? " on" : "") + '" role="tab" aria-selected="' + (on === "urun") + '" href="#/kategoriler">Ürünler</a>' +
       '<a class="seg-b' + (on === "magaza" ? " on" : "") + '" role="tab" aria-selected="' + (on === "magaza") + '" href="#/magazalar">Mağazalar</a></div>';
   }
+  const hasDeal = k => liveFor(k).length > 0 || ITEMS.some(c => c.brand === k && c.st.kind === "soon");
   function scrStores(params) {
     const allKeys = Object.keys(BRANDS).filter(k => ALL.some(c => c.brand === k)).sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
     const kinds = Object.keys(KIND_LABEL).filter(t => allKeys.some(k => BRANDS[k].kind === t));
@@ -483,7 +489,8 @@
         '<a class="chip' + (t === k ? " on" : "") + '" href="#/magazalar' + (k === "all" ? "" : "?t=" + k) + '">' + l + ' <span class="n">' + n + "</span></a>").join("") + "</div>" +
       '<div id="store-list">' +
       (fav.length ? '<div class="group-title">★ Favorilerim</div><div class="list">' + fav.map(storeRow).join("") + "</div>" : "") +
-      '<div class="group-title">' + (t === "all" ? "Tüm mağazalar" : KIND_LABEL[t]) + " · A–Z</div><div class=\"list\">" + keys.map(storeRow).join("") + "</div>" +
+      '<div class="group-title">' + (t === "all" ? "İndirimdeki mağazalar" : KIND_LABEL[t]) + " · A–Z</div><div class=\"list\">" + keys.filter(hasDeal).map(storeRow).join("") + "</div>" +
+      (keys.some(k => !hasDeal(k)) ? '<div class="group-title">Şu an kampanyası olmayanlar</div><div class="list dim">' + keys.filter(k => !hasDeal(k)).map(storeRow).join("") + "</div>" : "") +
       '</div><div id="store-empty" hidden>' + empty("🔍", "Mağaza bulunamadı", "Farklı bir yazım dene.") + "</div>" };
   }
 
@@ -1093,6 +1100,7 @@
   }
 
   let toastT;
+  window.addEventListener("offline", () => toast("İnternet yok · son kaydedilen kampanyalar gösteriliyor"));
   function toast(m) { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2200); }
 
   /* ================= Başlat ================= */

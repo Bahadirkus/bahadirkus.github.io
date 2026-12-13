@@ -1,9 +1,9 @@
 {
   "name": "Dipo · Fiyatın dibi",
   "short_name": "Dipo",
-  "description": "Giyimden takıya mağazaların güncel kampanyaları ve kupon kodları tek yerde.",
+  "description": "Giyim, ayakkabı, takı ve kozmetik mağazalarının güncel indirimleri, kupon kodları ve kartına özel kampanyalar tek yerde.",
   "lang": "tr",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -11,8 +11,61 @@
   "theme_color": "#ffffff",
   "id": "./",
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "shopping",
+    "lifestyle"
+  ],
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "Kupon kodları",
+      "short_name": "Kuponlar",
+      "url": "./#/kuponlar",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Sana özel indirimler",
+      "short_name": "Sana özel",
+      "url": "./#/sana-ozel",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "İndirim takvimi",
+      "short_name": "Takvim",
+      "url": "./#/takvim",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -187,8 +187,12 @@ svg{display:block}
 .pchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pchip{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px 6px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:16px;font-weight:600;text-align:left}
 .pc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
-.pc-n{line-height:1.15;overflow-wrap:anywhere}
-.pchip .pc-s{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-n{line-height:1.15;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.pchip .pc-s{font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.25;margin-top:2px}
+.list.dim .store{opacity:.62}
+.pchip .pc-k{display:block;white-space:nowrap}
+.pchip .pc-s b{font-weight:700;color:var(--ink-2)}
+.pchip.on .pc-s b{color:#fff}
 .pchip .pc-c{font-size:12px;font-weight:800;background:#efefeb;color:var(--ink-2);border-radius:10px;padding:2px 8px}
 .pchip .ck{width:20px;height:20px;border-radius:6px;border:2px solid #c9c9cf;display:grid;place-items:center;flex-shrink:0}
 .pchip.on{border-color:var(--ink);background:var(--ink);color:#fff}

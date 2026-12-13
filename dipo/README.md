@@ -22,6 +22,11 @@ Canlı: https://bahadirkus.github.io/dipo/
 - **Kampanya detayı**: geri sayım, kupon kopyalama, telefon takvimine hatırlatma, paylaş, mağazaya git
 - **Hakkımızda · Gizlilik · Kullanım koşulları**
 
+## Çevrimdışı ve mağaza (store) hazırlığı
+- `sw.js`: önce ağ, ağ yoksa son kaydedilen kopya. Güncel veri her zaman ağdan gelir; internet kesilince son görülen kampanyalar açılır.
+- `manifest.webmanifest`: kısayollar (Kuponlar, Sana özel, Takvim), kategori, kimlik. Google Play için TWA (Bubblewrap/PWABuilder) ile paketlenebilir.
+- Arama Türkçe karakter duyarsızdır (ayakkabi = ayakkabı).
+
 ## Kart ödülleri (`window.CARD_DEALS`)
 - Mağazaya değil sektöre verilen banka kampanyaları (ör. "giyimde 5.000 TL'ye 500 TL Jest Lira"). Kartı seçen kullanıcıya Sana özel'de o kartın en üstünde gösterilir; `end` tarihinden sonra kendiliğinden kaybolur. Her ay başı yenilenmeli.
 
