@@ -89,6 +89,8 @@ window.PERK_GROUPS = [
     { k:"ogretmen",   name:"Öğretmen" } ] }
 ];
 
+/* BRANDS.sale: mağazanın KENDİ sitesindeki indirimli ürünler sayfası (13 Aralık 2026'da mağaza ana sayfasındaki bağlantıdan doğrulandı).
+   Metin ya da { kadin, erkek, cocuk } olabilir. Sezonluk adresler (yıl sonu, sezon indirimi) bozulabilir; güncellemede kontrol edilmeli. */
 /* Kart ödülleri: mağazaya değil sektöre verilen banka kampanyaları.
    Seçili kartı olan kullanıcıya "Sana özel"de, o kartın bölümünün en üstünde gösterilir; end tarihinden sonra otomatik gizlenir. */
 window.CARD_DEALS = [
@@ -111,43 +113,43 @@ const TURKCELL_SRC = "https://www.turkcell.com.tr/kampanyalar/marka-kampanyalari
 const NEWS = "https://www.yeniizmir.com/asil-indirim-simdi-basliyor-unlu-giyim-markalarinin-indirim-takvimi-belli-oldu";
 
 window.BRANDS = {
-  lcw:        { name:"LC Waikiki",           kind:"giyim",    url:"https://www.lcw.com",                  color:"#1d4ed8", src:SRC+"lc-waikiki-indirim-kodu",   checked:"2026-12-12" },
-  koton:      { name:"Koton",                kind:"giyim",    url:"https://www.koton.com",                color:"#111827", src:SRC+"koton-indirim-kodu",        checked:"2026-12-12" },
+  lcw:        { name:"LC Waikiki",           kind:"giyim",    url:"https://www.lcw.com",                  color:"#1d4ed8", src:SRC+"lc-waikiki-indirim-kodu",   checked:"2026-12-12", sale:{ kadin:"https://www.lcw.com/kampanyalar/kadin-indirimli-urunler-lcw" } },
+  koton:      { name:"Koton",                kind:"giyim",    url:"https://www.koton.com",                color:"#111827", src:SRC+"koton-indirim-kodu",        checked:"2026-12-12", sale:"https://www.koton.com/indirim-anasayfa" },
   defacto:    { name:"DeFacto",              kind:"giyim",    url:"https://www.defacto.com.tr",           color:"#0f766e", src:SRC+"defacto-indirim-kodu",      checked:"2026-12-12" },
   mavi:       { name:"Mavi",                 kind:"giyim",    url:"https://www.mavi.com",                 color:"#1e3a8a", src:SRC+"mavi-indirim-kodu",         checked:"2026-12-12" },
-  avva:       { name:"AVVA",                 kind:"giyim",    url:"https://www.avva.com.tr",              color:"#7c2d12", src:SRC+"avva-indirim-kodu",         checked:"2026-12-12" },
+  avva:       { name:"AVVA",                 kind:"giyim",    url:"https://www.avva.com.tr",              color:"#7c2d12", src:SRC+"avva-indirim-kodu",         checked:"2026-12-12", sale:"https://www.avva.com.tr/outlet" },
   ramsey:     { name:"Ramsey",               kind:"giyim",    url:"https://www.ramsey.com.tr",            color:"#0c4a6e", src:SRC+"ramsey-indirim-kodu",       checked:"2026-12-13" },
-  damattween: { name:"Damat Tween",          kind:"giyim",    url:"https://www.damattween.com",           color:"#312e81", src:SRC+"damat-tween-indirim-kodu",  checked:"2026-12-12" },
-  tudors:     { name:"Tudors",               kind:"giyim",    url:"https://www.tudors.com",               color:"#14532d", src:SRC+"tudors-indirim-kodu",       checked:"2026-12-12" },
+  damattween: { name:"Damat Tween",          kind:"giyim",    url:"https://www.damattween.com",           color:"#312e81", src:SRC+"damat-tween-indirim-kodu",  checked:"2026-12-12", sale:"https://www.damattween.com/dt-online-sale/" },
+  tudors:     { name:"Tudors",               kind:"giyim",    url:"https://www.tudors.com",               color:"#14532d", src:SRC+"tudors-indirim-kodu",       checked:"2026-12-12", sale:"https://www.tudors.com/outlet" },
   suvari:     { name:"Süvari",               kind:"giyim",    url:"https://www.suvari.com.tr",            color:"#78350f", src:SRC+"suvari-indirim-kodu",       checked:"2026-12-12" },
-  kip:        { name:"Kip",                  kind:"giyim",    url:"https://www.kip.com.tr",               color:"#334155", src:SRC+"kip-indirim-kodu",          checked:"2026-12-11" },
-  altinyildiz:{ name:"Altınyıldız Classics", kind:"giyim",    url:"https://www.altinyildizclassics.com",  color:"#1f2937", src:SRC+"altinyildiz-indirim-kodu",  checked:"2026-12-12" },
+  kip:        { name:"Kip",                  kind:"giyim",    url:"https://www.kip.com.tr",               color:"#334155", src:SRC+"kip-indirim-kodu",          checked:"2026-12-11", sale:"https://www.kip.com.tr/collections/indirim" },
+  altinyildiz:{ name:"Altınyıldız Classics", kind:"giyim",    url:"https://www.altinyildizclassics.com",  color:"#1f2937", src:SRC+"altinyildiz-indirim-kodu",  checked:"2026-12-12", sale:"https://www.altinyildizclassics.com/outlet-c" },
   pierre:     { name:"Pierre Cardin",        kind:"giyim",    url:"https://www.pierrecardin.com.tr",      color:"#0e7490", src:SRC+"pierre-cardin-indirim-kodu", checked:"2026-12-12" },
   lacoste:    { name:"Lacoste",              kind:"giyim",    url:"https://www.lacoste.com.tr",           color:"#166534", src:SRC+"lacoste-indirim-kodu",      checked:"2026-12-12" },
   nautica:    { name:"Nautica",              kind:"giyim",    url:"https://www.nautica.com.tr",           color:"#1e40af", src:SRC+"nautica-indirim-kodu",      checked:"2026-12-12" },
-  gap:        { name:"GAP",                  kind:"giyim",    url:"https://www.gap.com.tr",               color:"#1e3a8a", src:SRC+"gap-indirim-kodu",          checked:"2026-12-13" },
+  gap:        { name:"GAP",                  kind:"giyim",    url:"https://www.gap.com.tr",               color:"#1e3a8a", src:SRC+"gap-indirim-kodu",          checked:"2026-12-13", sale:"https://gap.com.tr/midseason/" },
   ltb:        { name:"LTB",                  kind:"giyim",    url:"https://www.ltbjeans.com",             color:"#0f172a", src:SRC+"ltb-jeans-indirim-kodu",    checked:"2026-12-12" },
   lufian:     { name:"Lufian",               kind:"giyim",    url:"https://www.lufian.com",               color:"#3f3f46", src:SRC+"lufian-indirim-kodu",       checked:"2026-12-12" },
-  colins:     { name:"Colin's",              kind:"giyim",    url:"https://www.colins.com.tr",            color:"#b91c1c", src:SRC+"colins-indirim-kodu",       checked:"2026-12-12" },
-  network:    { name:"Network",              kind:"giyim",    url:"https://www.network.com.tr",           color:"#374151", src:SRC+"network-indirim-kodu",      checked:"2026-12-12" },
-  ipekyol:    { name:"İpekyol",              kind:"giyim",    url:"https://www.ipekyol.com.tr",           color:"#57534e", src:SRC+"ipekyol-indirim-kodu",      checked:"2026-12-12" },
-  twist:      { name:"Twist",                kind:"giyim",    url:"https://www.twist.com.tr",             color:"#9d174d", src:SRC+"twist-indirim-kodu",        checked:"2026-12-12" },
-  mudo:       { name:"Mudo",                 kind:"giyim",    url:"https://www.mudo.com.tr",              color:"#44403c", src:SRC+"mudo-indirim-kodu",         checked:"2026-12-11" },
+  colins:     { name:"Colin's",              kind:"giyim",    url:"https://www.colins.com.tr",            color:"#b91c1c", src:SRC+"colins-indirim-kodu",       checked:"2026-12-12", sale:"https://www.colins.com.tr/c/indirimdekiler-1284" },
+  network:    { name:"Network",              kind:"giyim",    url:"https://www.network.com.tr",           color:"#374151", src:SRC+"network-indirim-kodu",      checked:"2026-12-12", sale:"https://www.network.com.tr/network-outlet-930" },
+  ipekyol:    { name:"İpekyol",              kind:"giyim",    url:"https://www.ipekyol.com.tr",           color:"#57534e", src:SRC+"ipekyol-indirim-kodu",      checked:"2026-12-12", sale:"https://www.ipekyol.com.tr/indirim-50" },
+  twist:      { name:"Twist",                kind:"giyim",    url:"https://www.twist.com.tr",             color:"#9d174d", src:SRC+"twist-indirim-kodu",        checked:"2026-12-12", sale:"https://www.twist.com.tr/indirim-50" },
+  mudo:       { name:"Mudo",                 kind:"giyim",    url:"https://www.mudo.com.tr",              color:"#44403c", src:SRC+"mudo-indirim-kodu",         checked:"2026-12-11", sale:"https://www.mudo.com.tr/outlet-tum-urunler" },
   milla:      { name:"Trendyol Milla",       kind:"giyim",    url:"https://www.trendyol.com/sr?q=trendyol%20milla",             color:"#f97316", src:SRC+"trendyol-milla-indirim-kodu", checked:"2026-12-12" },
   mango:      { name:"Mango",                kind:"giyim",    url:"https://shop.mango.com/tr",            color:"#3f3f46", src:SRC+"mango-indirim-kodu",        checked:"2026-12-12" },
   hm:         { name:"H&M",                  kind:"giyim",    url:"https://www2.hm.com/tr_tr/index.html", color:"#dc2626", src:SRC+"hm-indirim-kodu",           checked:"2026-12-12" },
   beymen:     { name:"Beymen",               kind:"coklu",    url:"https://www.beymen.com",               color:"#0b0b0b", src:SRC+"beymen-indirim-kodu",       checked:"2026-12-12" },
-  boyner:     { name:"Boyner",               kind:"coklu",    url:"https://www.boyner.com.tr",            color:"#be123c", src:SRC+"boyner-indirim-kodu",       checked:"2026-12-13" },
+  boyner:     { name:"Boyner",               kind:"coklu",    url:"https://www.boyner.com.tr",            color:"#be123c", src:SRC+"boyner-indirim-kodu",       checked:"2026-12-13", sale:"https://www.boyner.com.tr/outlet-x-c3357225" },
   flo:        { name:"FLO",                  kind:"ayakkabi", url:"https://www.flo.com.tr",               color:"#ea580c", src:SRC+"flo-indirim-kodu",          checked:"2026-12-07" },
   ayakkabidunyasi:{ name:"Ayakkabı Dünyası", kind:"ayakkabi", url:"https://www.ayakkabidunyasi.com.tr",   color:"#b45309", src:SRC+"ayakkabi-dunyasi-indirim-kodu", checked:"2026-12-12" },
   hotic:      { name:"Hotiç",                kind:"ayakkabi", url:"https://www.hotic.com.tr",             color:"#991b1b", src:SRC+"hotic-indirim-kodu",        checked:"2026-12-12" },
   derimod:    { name:"Derimod",              kind:"ayakkabi", url:"https://www.derimod.com.tr",           color:"#713f12", src:SRC+"derimod-indirim-kodu",      checked:"2026-12-13" },
-  desa:       { name:"Desa",                 kind:"ayakkabi", url:"https://www.desa.com.tr",              color:"#7f1d1d", src:SRC+"desa-indirim-kodu",         checked:"2026-12-12" },
-  dsdamat:    { name:"D'S Damat",            kind:"giyim",    url:"https://www.dsdamat.com",              color:"#1e293b", src:TURKCELL_SRC, checked:"2026-12-12" },
-  intersport: { name:"Intersport",           kind:"spor",     url:"https://www.intersport.com.tr",        color:"#1d4ed8", src:SRC+"intersport-indirim-kodu", checked:"2026-12-13" },
-  superstep:  { name:"Superstep",            kind:"spor",     url:"https://www.superstep.com.tr",         color:"#111827", src:SRC+"superstep-indirim-kodu", checked:"2026-12-11" },
-  penti:      { name:"Penti",                kind:"icgiyim",  url:"https://www.penti.com",                color:"#db2777", src:SRC+"penti-indirim-kodu",        checked:"2026-12-10" },
-  modanisa:   { name:"Modanisa",             kind:"tesettur", url:"https://www.modanisa.com",             color:"#a21caf", src:SRC+"modanisa-indirim-kodu",     checked:"2026-12-13" },
+  desa:       { name:"Desa",                 kind:"ayakkabi", url:"https://www.desa.com.tr",              color:"#7f1d1d", src:SRC+"desa-indirim-kodu",         checked:"2026-12-12", sale:"https://www.desa.com.tr/outlet?kategori=2" },
+  dsdamat:    { name:"D'S Damat",            kind:"giyim",    url:"https://www.dsdamat.com",              color:"#1e293b", src:TURKCELL_SRC, checked:"2026-12-12", sale:"https://www.dsdamat.com/ds-online-sale/" },
+  intersport: { name:"Intersport",           kind:"spor",     url:"https://www.intersport.com.tr",        color:"#1d4ed8", src:SRC+"intersport-indirim-kodu", checked:"2026-12-13", sale:"https://www.intersport.com.tr/indirimli-urunler/" },
+  superstep:  { name:"Superstep",            kind:"spor",     url:"https://www.superstep.com.tr",         color:"#111827", src:SRC+"superstep-indirim-kodu", checked:"2026-12-11", sale:"https://www.superstep.com.tr/yil-sonu-indirimi/" },
+  penti:      { name:"Penti",                kind:"icgiyim",  url:"https://www.penti.com",                color:"#db2777", src:SRC+"penti-indirim-kodu",        checked:"2026-12-10", sale:"https://www.penti.com/tr/c/indirimdekiler" },
+  modanisa:   { name:"Modanisa",             kind:"tesettur", url:"https://www.modanisa.com",             color:"#a21caf", src:SRC+"modanisa-indirim-kodu",     checked:"2026-12-13", sale:"https://www.modanisa.com/outlet-12.list" },
   zara:       { name:"Zara",                 kind:"giyim",    url:"https://www.zara.com/tr/",             color:"#18181b", src:NEWS, checked:"2026-12-07" },
   pullbear:   { name:"Pull&Bear",            kind:"giyim",    url:"https://www.pullandbear.com/tr/",      color:"#4b5563", src:NEWS, checked:"2026-12-07" },
   bershka:    { name:"Bershka",              kind:"giyim",    url:"https://www.bershka.com/tr/",          color:"#525252", src:NEWS, checked:"2026-12-07" },
@@ -155,30 +157,30 @@ window.BRANDS = {
   massimo:    { name:"Massimo Dutti",        kind:"giyim",    url:"https://www.massimodutti.com/tr/",     color:"#44403c", src:NEWS, checked:"2026-12-07" },
   oysho:      { name:"Oysho",                kind:"icgiyim",  url:"https://www.oysho.com/tr/",            color:"#9f1239", src:NEWS, checked:"2026-12-07" },
   vs:         { name:"Victoria's Secret",    kind:"icgiyim",  url:"https://www.victoriassecret.com.tr",   color:"#be185d", src:NEWS, checked:"2026-12-07" },
-  yargici:    { name:"Yargıcı",              kind:"giyim",    url:"https://www.yargici.com",              color:"#6b4f3a", src:SRC+"yargici-indirim-kodu",      checked:"2026-12-12" },
-  oxxo:       { name:"OXXO",                 kind:"giyim",    url:"https://www.oxxo.com.tr",              color:"#1f1f1f", src:SRC+"oxxo-indirim-kodu",         checked:"2026-12-12" },
+  yargici:    { name:"Yargıcı",              kind:"giyim",    url:"https://www.yargici.com",              color:"#6b4f3a", src:SRC+"yargici-indirim-kodu",      checked:"2026-12-12", sale:"https://www.yargici.com/outlet" },
+  oxxo:       { name:"OXXO",                 kind:"giyim",    url:"https://www.oxxo.com.tr",              color:"#1f1f1f", src:SRC+"oxxo-indirim-kodu",         checked:"2026-12-12", sale:"https://www.oxxo.com.tr/tr/super-fiyatlar/" },
   kemaltanca: { name:"Kemal Tanca",          kind:"ayakkabi", url:"https://www.kemaltanca.com.tr",        color:"#8b1d2c", src:SRC+"kemal-tanca-indirim-kodu",  checked:"2026-12-13" },
-  converse:   { name:"Converse",             kind:"ayakkabi", url:"https://www.converse.com.tr",          color:"#18181b", src:SRC+"converse-indirim-kodu",     checked:"2026-12-13" },
+  converse:   { name:"Converse",             kind:"ayakkabi", url:"https://www.converse.com.tr",          color:"#18181b", src:SRC+"converse-indirim-kodu",     checked:"2026-12-13", sale:"https://www.converse.com.tr/sezon-indirimi/" },
   /* Spor */
-  uspolo:     { name:"U.S. Polo Assn.",      kind:"giyim",    url:"https://tr.uspoloassn.com",            color:"#0b2545", src:SRC+"us-polo-assn-indirim-kodu", checked:"2026-12-13", logo:"uspoloassn.com" },
+  uspolo:     { name:"U.S. Polo Assn.",      kind:"giyim",    url:"https://tr.uspoloassn.com",            color:"#0b2545", src:SRC+"us-polo-assn-indirim-kodu", checked:"2026-12-13", logo:"uspoloassn.com", sale:"https://tr.uspoloassn.com/indirim-festivali/" },
   sportive:   { name:"Sportive",             kind:"spor",     url:"https://www.sportive.com.tr",          color:"#e4002b", src:SRC+"sportive-indirim-kodu",     checked:"2026-12-13" },
   nike:       { name:"Nike",                 kind:"spor",     url:"https://www.nike.com/tr/",             color:"#111111", src:SRC+"nike-indirim-kodu",         checked:"2026-12-12" },
-  adidas:     { name:"adidas",               kind:"spor",     url:"https://www.adidas.com.tr",            color:"#27272a", src:SRC+"adidas-indirim-kodu",       checked:"2026-12-13" },
-  puma:       { name:"Puma",                 kind:"spor",     url:"https://tr.puma.com",                  color:"#b91c1c", src:SRC+"puma-indirim-kodu",         checked:"2026-12-09" },
+  adidas:     { name:"adidas",               kind:"spor",     url:"https://www.adidas.com.tr",            color:"#27272a", src:SRC+"adidas-indirim-kodu",       checked:"2026-12-13", sale:{ kadin:"https://www.adidas.com.tr/tr/kadin-sezon_sonu_indirimi", erkek:"https://www.adidas.com.tr/tr/erkek-sezon_sonu_indirimi", cocuk:"https://www.adidas.com.tr/tr/cocuk-sezon_sonu_indirimi" } },
+  puma:       { name:"Puma",                 kind:"spor",     url:"https://tr.puma.com",                  color:"#b91c1c", src:SRC+"puma-indirim-kodu",         checked:"2026-12-09", sale:"https://tr.puma.com/outlet.html" },
   decathlon:  { name:"Decathlon",            kind:"spor",     url:"https://www.decathlon.com.tr",         color:"#0369a1", src:SRC+"decathlon-indirim-kodu",    checked:"2026-12-13" },
   /* Takı */
   atasay:     { name:"Atasay",               kind:"taki",     url:"https://www.atasay.com",               color:"#8a6d1f", src:SRC+"atasay-indirim-kodu",       checked:"2026-12-13" },
-  altinbas:   { name:"Altınbaş",             kind:"taki",     url:"https://www.altinbas.com",             color:"#a16207", src:SRC+"altinbas-indirim-kodu",     checked:"2026-12-13" },
+  altinbas:   { name:"Altınbaş",             kind:"taki",     url:"https://www.altinbas.com",             color:"#a16207", src:SRC+"altinbas-indirim-kodu",     checked:"2026-12-13", sale:"https://www.altinbas.com/indirimli-urunler" },
   pandora:    { name:"Pandora",              kind:"taki",     url:"https://tr.pandora.net",               color:"#9d4b6a", src:"https://tr.pandora.net/",       checked:"2026-12-12" },
   /* Tesettür */
-  armine:     { name:"Armine",               kind:"tesettur", url:"https://www.armine.com",               color:"#7c3a52", src:SRC+"armine-indirim-kodu",       checked:"2026-12-13" },
-  aker:       { name:"Aker",                 kind:"tesettur", url:"https://www.aker.com.tr",              color:"#0f5e5a", src:SRC+"aker-indirim-kodu",         checked:"2026-12-11" },
+  armine:     { name:"Armine",               kind:"tesettur", url:"https://www.armine.com",               color:"#7c3a52", src:SRC+"armine-indirim-kodu",       checked:"2026-12-13", sale:"https://www.armine.com/indirim-firsatlari" },
+  aker:       { name:"Aker",                 kind:"tesettur", url:"https://www.aker.com.tr",              color:"#0f5e5a", src:SRC+"aker-indirim-kodu",         checked:"2026-12-11", sale:"https://www.aker.com.tr/indirimli-urunler" },
   /* İç giyim */
-  suwen:      { name:"Suwen",                kind:"icgiyim",  url:"https://www.suwen.com.tr",             color:"#b4536a", src:SRC+"suwen-indirim-kodu",        checked:"2026-12-12" },
+  suwen:      { name:"Suwen",                kind:"icgiyim",  url:"https://www.suwen.com.tr",             color:"#b4536a", src:SRC+"suwen-indirim-kodu",        checked:"2026-12-12", sale:"https://www.suwen.com.tr/c/outlet-indirimleri" },
   /* Güzellik */
   rossmann:   { name:"Rossmann",             kind:"kozmetik", url:"https://www.rossmann.com.tr",          color:"#c8102e", src:SRC+"rossmann-indirim-kodu",     checked:"2026-12-12" },
   gratis:     { name:"Gratis",               kind:"kozmetik", url:"https://www.gratis.com",               color:"#c026d3", src:SRC+"gratis-indirim-kodu",       checked:"2026-12-12" },
-  flormar:    { name:"Flormar",              kind:"kozmetik", url:"https://www.flormar.com.tr",           color:"#be185d", src:SRC+"flormar-indirim-kodu",      checked:"2026-12-12" }
+  flormar:    { name:"Flormar",              kind:"kozmetik", url:"https://www.flormar.com.tr",           color:"#be185d", src:SRC+"flormar-indirim-kodu",      checked:"2026-12-12", sale:"https://www.flormar.com.tr/firsat-urunleri/" }
 };
 
 const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL = ["kadin","erkek","cocuk"];

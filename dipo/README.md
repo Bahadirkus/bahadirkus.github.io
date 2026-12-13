@@ -27,6 +27,9 @@ Canlı: https://bahadirkus.github.io/dipo/
 - `manifest.webmanifest`: kısayollar (Kuponlar, Sana özel, Takvim), kategori, kimlik. Google Play için TWA (Bubblewrap/PWABuilder) ile paketlenebilir.
 - Arama Türkçe karakter duyarsızdır (ayakkabi = ayakkabı).
 
+## İndirimli ürünler bağlantısı (`BRANDS.sale`)
+- Mağaza sayfasındaki "İndirimli ürünleri gör" düğmesi mağazanın kendi indirim/outlet sayfasını açar (31 mağazada var; olmayanlarda "Mağazanın sitesine git"). Ürün verisi çekilmez.
+
 ## Kart ödülleri (`window.CARD_DEALS`)
 - Mağazaya değil sektöre verilen banka kampanyaları (ör. "giyimde 5.000 TL'ye 500 TL Jest Lira"). Kartı seçen kullanıcıya Sana özel'de o kartın en üstünde gösterilir; `end` tarihinden sonra kendiliğinden kaybolur. Her ay başı yenilenmeli.
 
