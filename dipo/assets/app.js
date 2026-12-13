@@ -15,6 +15,7 @@
   const PMAP = Object.fromEntries(PRODUCTS.map(p => [p.k, p]));
   const PERK_GROUPS = window.PERK_GROUPS || [];
   const PERKS = Object.fromEntries(PERK_GROUPS.flatMap(g => g.items.map(i => [i.k, i])));
+  const CARD_DEALS = window.CARD_DEALS || [];
   const DAY = 86400000;
   const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   const MON_S = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
@@ -368,7 +369,7 @@
     const season = ITEMS.filter(c => c.type === "sezon" && genOK(c) && (c.st.kind === "soon" || (c.st.kind === "open" && c.st.started))).sort((a, b) => {
       const da = a.st.kind === "soon" ? a.st.startDate : a.st.started, db = b.st.kind === "soon" ? b.st.startDate : b.st.started; return da - db; });
     const stores = Object.keys(BRANDS).filter(k => liveFor(k).length).sort((a, b) => (favs.has(b) - favs.has(a)) || (liveFor(b).length - liveFor(a).length)).slice(0, 14);
-    const pc = perkCount();
+    const pc = perkCount(), udeals = [...userPerks].reduce((n, k) => n + dealsFor(k).length, 0);
     const favNew = fresh.filter(c => favs.has(c.brand)).length;
     const watchList = [...watch].filter(k => PMAP[k]);
     const tiles = HOME_TILES.map(k => PMAP[k]).filter(Boolean).map(p => tile(p)).join("") +
@@ -407,7 +408,7 @@
       (tactics.length ? '<section class="section">' + secHead("Haftanın akıllı alışverişleri", (tactics.length < 3 ? tactics.length + " öneri · bu hafta birlikte geçerli kampanya bu kadar" : "En çok kazandıran 3 öneri · birlikte geçerli kampanyalarla"), "#/taktikler", "Nasıl?") + '<div class="list">' + tactics.map(tacticRow).join("") + "</div></section>" : "") +
       (!watchList.length && !load("ir-hint", false) ? '<div class="hint"><span class="b-ic">🔔</span><span class="b-tx"><b>Aradığın ürünü takip et</b><span>Bir kategoriyi açıp “Takip et”e dokun; her girişte en üstte, yenileriyle birlikte görünsün.</span></span><button class="hint-x" data-hide-hint aria-label="İpucunu kapat">×</button></div>' : "") +
       '<section class="section">' +
-        '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>' + (userPerks.size ? pc + " kampanya sana özel" : "Kartına ve operatörüne özel") + "</b><span>" + (userPerks.size ? "Seçtiğin kart ve üyeliklerle geçenler" : "Bonus, World, Turkcell, Hopi… Seç, sana geçenleri gör") + "</span></span>" + I.chev + "</a>" +
+        '<a class="banner" href="#/sana-ozel"><span class="b-ic">💳</span><span class="b-tx"><b>' + (userPerks.size ? (pc ? pc + " kampanya" : "") + (pc && udeals ? " + " : "") + (udeals ? udeals + " kart ödülü" : "") + (pc || udeals ? " sana özel" : "Sana özel kampanyalar") : "Kartına ve operatörüne özel") + "</b><span>" + (userPerks.size ? "Seçtiğin kart ve üyeliklerle geçenler" : "Bonus, Paraf, Bankkart, Turkcell, Hopi… Seç, sana geçenleri gör") + "</span></span>" + I.chev + "</a>" +
         '<a class="banner" href="#/sana-ozel?goster=ogrenci"><span class="b-ic">🎓</span><span class="b-tx"><b>Öğrenci ve öğretmen indirimleri</b><span>edu.tr e-postan ya da öğretmen kartınla</span></span>' + I.chev + "</a></section>" +
       (fresh.length ? '<section class="section">' + secHead("Yeni eklenenler", "Son ziyaretinden beri listeye girenler", "#/kampanyalar?t=new", "Tümü") + '<div class="rail">' + fresh.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
       (ending.length ? '<section class="section">' + secHead("Kaçırma, bitiyor", ending.length + " kampanya bugün ya da yarın bitiyor", "#/kampanyalar?t=week", "Bu hafta") + '<div class="rail">' + ending.slice(0, 10).map(dealCard).join("") + "</div></section>" : "") +
@@ -512,15 +513,31 @@
   }
 
   // --- Sana özel ---
+  // Kart ödülleri (sektör kampanyaları): yalnızca başlamış ve bitmemiş olanlar
+  function dealsFor(k) {
+    const t0 = today0();
+    return CARD_DEALS.filter(d => d.perk === k && parseDay(d.start) <= t0 && parseDay(d.end) >= t0);
+  }
+  function dealCard(d) {
+    const e = parseDay(d.end), left = Math.round((e - today0()) / 864e5);
+    return '<div class="cdeal"><div class="cd-top"><span class="cd-tag">Kart ödülü · tüm mağazalar</span><span class="cd-when' + (left <= 3 ? " hot" : "") + '">' +
+      (left === 0 ? "Bugün bitiyor" : left + " gün kaldı · " + e.getDate() + " " + MONTHS[e.getMonth()]) + "</span></div>" +
+      "<b>" + esc(d.title) + "</b><p>" + esc(d.rule) + "</p>" +
+      '<ul><li>📍 ' + esc(d.where) + "</li><li>✅ " + esc(d.join) + "</li></ul>" +
+      '<p class="cd-note">' + esc(d.note) + ' <a href="' + esc(d.src) + '" target="_blank" rel="noopener">Kaynak</a></p></div>';
+  }
   function scrPerks(params) {
     const preview = params.goster && PERKS[params.goster] && !userPerks.has(params.goster) ? params.goster : null;
     const order = PERK_GROUPS.flatMap(g => g.items.map(i => i.k));
     const show = order.filter(k => userPerks.has(k) || k === preview);
     const sections = show.map(k => {
       const l = ITEMS.filter(c => isLive(c) && genOK(c) && (c.perk || []).includes(k)).sort((a, b) => (a.type === "taksit") - (b.type === "taksit") || byPct(a, b));
-      return '<section class="section">' + secHead(esc(PERKS[k].name) + (PERKS[k].sub ? ' <span class="muted" style="font-size:15px;font-weight:600">' + esc(PERKS[k].sub) + "</span>" : ""), l.length + " kampanya" + (k === preview ? " · önizleme" : "")) +
+      const deals = dealsFor(k);
+      return '<section class="section">' + secHead(esc(PERKS[k].name) + (PERKS[k].sub ? ' <span class="muted" style="font-size:15px;font-weight:600">' + esc(PERKS[k].sub) + "</span>" : ""), (l.length ? l.length + " mağaza kampanyası" : deals.length ? "" : "0 kampanya") + (deals.length ? (l.length ? " + " : "") + deals.length + " kart ödülü" : "") + (k === preview ? " · önizleme" : "")) +
         (k === preview ? '<div class="pad" style="margin-bottom:10px"><button class="btn block accent" data-perk="' + k + '">' + esc(PERKS[k].name) + " — profilime ekle</button></div>" : "") +
-        (l.length ? list(l) : empty("🕊️", "Şu an aktif kampanya yok", "Yeni kampanya geldiğinde burada görünecek.")) + "</section>";
+        deals.map(dealCard).join("") +
+        (l.length ? list(l) : deals.length ? '<p class="note" style="margin-top:10px">Bu karta özel mağaza kampanyası şu an yok; yukarıdaki ödül, mağazanın kendi indirimiyle birlikte de kazanılabilir.</p>'
+          : empty("🕊️", "Şu an aktif kampanya yok", "Yeni kampanya geldiğinde burada görünecek.")) + "</section>";
     }).join("");
     const editing = !userPerks.size || params.duzenle === "1";
     const summary = '<div class="sel-card"><div class="sel-top"><b>Seçtiklerin</b><a class="link-btn" href="#/sana-ozel?duzenle=1">Düzenle</a></div><div class="sel-tags">' +
@@ -531,7 +548,7 @@
     return { tab: "sana", html: appbarRoot("Sana özel") +
       (editing ? picker : summary) +
       (editing && params.duzenle === "1" ? "" : sections) + (sections ? "" : empty("👆", "Yukarıdan seç", "Örneğin <b style=\"display:inline\">Turkcell</b>'e dokun, Turkcell'lilere özel indirimler burada listelensin.")) +
-      '<p class="note">Turkcell kampanyalarında operatörün sitesinde bitiş tarihi yazmıyor; mağazada sormanı öneririz. Taksit kampanyaları indirim değil, ödeme kolaylığıdır. Seçimlerin sadece bu cihazda saklanır.</p>' };
+      '<p class="note">DenizBank kredi kartları 6 Aralık 2026 itibarıyla Maximum programında; DenizBank kartın varsa Maximum seçeneğini işaretle. Turkcell kampanyalarında operatörün sitesinde bitiş tarihi yazmıyor; mağazada sormanı öneririz. Taksit kampanyaları indirim değil, ödeme kolaylığıdır. Seçimlerin sadece bu cihazda saklanır.</p>' };
   }
 
   // --- Favoriler: Kampanyalarım · Mağazalarım · Ürünlerim ---

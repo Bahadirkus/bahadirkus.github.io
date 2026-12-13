@@ -254,6 +254,17 @@ svg{display:block}
 .code-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1}
 .code-box code{font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:800;letter-spacing:.06em}
 .copy-btn{min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
+.cdeal{margin:0 16px 12px;background:linear-gradient(180deg,#fff6f8,#fff);border:1.5px solid #f6c9d4;border-radius:var(--r);padding:14px 16px}
+.cdeal .cd-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cdeal .cd-tag{font-size:12.5px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.cdeal .cd-when{font-size:13.5px;color:var(--ink-2);font-weight:600}
+.cdeal .cd-when.hot{color:var(--accent)}
+.cdeal b{display:block;font-size:17px;line-height:1.25;letter-spacing:-.01em}
+.cdeal p{margin:6px 0 0;font-size:15px;color:var(--ink-2);line-height:1.4}
+.cdeal ul{list-style:none;margin:10px 0 0;padding:0;font-size:14.5px;line-height:1.35}
+.cdeal li{margin-top:5px}
+.cdeal .cd-note{font-size:13px;color:var(--muted);margin-top:10px}
+.cdeal .cd-note a{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
 .note{margin:14px 16px 0;font-size:13.5px;color:var(--muted);line-height:1.5}
 .note a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
 .warn-box{margin:14px 16px 0;background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:12px 14px;font-size:14px}

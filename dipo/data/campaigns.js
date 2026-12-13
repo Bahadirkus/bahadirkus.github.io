@@ -69,11 +69,13 @@ window.PRODUCTS = [
    Kampanyada perk:["turkcell"] varsa, o kampanya genel listelerde sadece bu grubu seçen kullanıcıya görünür. */
 window.PERK_GROUPS = [
   { k:"banka",  name:"Banka kartım", items:[
-    { k:"bonus",      name:"Bonus",       sub:"Garanti BBVA" },
-    { k:"world",      name:"World",       sub:"Yapı Kredi" },
+    { k:"bonus",      name:"Bonus",       sub:"Garanti BBVA · TEB · ING" },
+    { k:"world",      name:"World",       sub:"Yapı Kredi · VakıfBank" },
     { k:"axess",      name:"Axess",       sub:"Akbank" },
-    { k:"maximum",    name:"Maximum",     sub:"İş Bankası" },
-    { k:"qnb",        name:"QNB",         sub:"CardFinans" },
+    { k:"maximum",    name:"Maximum",     sub:"İş Bankası · DenizBank" },  // DenizBank 6 Aralık 2026'da Bonus'tan Maximum'a geçti
+    { k:"paraf",      name:"Paraf",       sub:"Halkbank" },
+    { k:"bankkart",   name:"Bankkart",    sub:"Ziraat Bankası" },
+    { k:"qnb",        name:"QNB",         sub:"QNB kartları" },
     { k:"mastercard", name:"Masterpass",  sub:"Mastercard" } ] },
   { k:"operator", name:"Operatörüm", items:[
     { k:"turkcell",   name:"Turkcell" },
@@ -85,6 +87,23 @@ window.PERK_GROUPS = [
   { k:"durum", name:"Öğrenci / meslek", items:[
     { k:"ogrenci",    name:"Öğrenciyim" },
     { k:"ogretmen",   name:"Öğretmenim" } ] }
+];
+
+/* Kart ödülleri: mağazaya değil sektöre verilen banka kampanyaları.
+   Seçili kartı olan kullanıcıya "Sana özel"de, o kartın bölümünün en üstünde gösterilir; end tarihinden sonra otomatik gizlenir. */
+window.CARD_DEALS = [
+  { perk:"bankkart", title:"Yeni yıl alışverişine 3.000 TL'ye varan Jest Lira",
+    rule:"Giyim, ayakkabı, kozmetik (ve oyuncak, ev tekstili) mağazalarında tek seferde 5.000 TL ve üzeri her alışverişe 500 TL Jest Lira; kişi başı en fazla 3.000 TL.",
+    where:"Bankkart anlaşmalı mağazalar · online dahil", join:"Alışverişten önce Bankkart Mobil'den katıl",
+    note:"Sadece bireysel Bankkart kredi kartı (Başak, Business, Jest Ücretsiz hariç). Aynı mağazada günde ilk işlem sayılır. Diğer kampanyalarla birleşmez.",
+    start:"2026-12-01", end:"2026-12-31",
+    src:"https://www.bankkart.com.tr/kampanyalar/diger-kampanyalar/yeni-yil-alisverislerinize-toplam-3000-tl-jest-lira", checked:"2026-12-13" },
+  { perk:"paraf", title:"Giyim, optik ve saat alışverişine 2.000 TL'ye varan ParafPara",
+    rule:"Tek seferde 3.000 TL ve üzeri her giyim, optik veya saat alışverişine 200 TL ParafPara; toplam 2.000 TL'ye kadar. Mobil/QR ödemede ek ParafPara var.",
+    where:"Yurt içi giyim, optik, saat mağazaları · pazaryeri siteleri hariç", join:"Katılım şartını Paraf Mobil'den kontrol et",
+    note:"Paraf, Parafly, ek ve sanal kartlar dahil; Paraf Gençİz, banka kartları, ticari kartlar ve ParafPara ile ödeme hariç. Kişi başı bir kez.",
+    start:"2026-12-01", end:"2026-12-31",
+    src:"https://haberdijital.com.tr/halkbank-3000-tl-ve-uzeri-alisveris-kampanyasi-2026/", checked:"2026-12-13" }
 ];
 
 const SRC = "https://indirimkodu.indirim.in/";

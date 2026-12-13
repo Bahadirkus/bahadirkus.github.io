@@ -16,11 +16,14 @@ Canlı: https://bahadirkus.github.io/dipo/
 - **Kategoriler**: "Ürünler | Mağazalar" seçici. Ürünler: 6 grup, 21 kategori; kutudaki sayı = doğrudan + tüm ürünlerinde indirim yapan mağazalar. Mağazalar (62): türe göre süzme (Giyim, Ayakkabı, Spor, İç giyim, Tesettür, Takı, Kozmetik, Çok markalı)
 - **Kuponlar**: kodlu kuponlar (Kopyala / Kopyala ve mağazaya git) + yeni üyeye ve uygulamaya özel indirimler
 - **Haftanın akıllı alışverişleri** (`window.TACTICS`): yalnızca kaynakta birlikte geçerli olduğu açıkça yazan kampanyalar birleştirilir; örnek hesap otomatik, kullanıcının cinsiyetine göre en iyi 3 (mağaza başına bir), içindeki kampanya bitince otomatik gizlenir
-- **Sana özel** (Bonus, World, Axess, Maximum, QNB, Masterpass, Turkcell, Türk Telekom, Vodafone, Hopi, Zubizu, öğrenci, öğretmen)
+- **Sana özel** (Bonus, World, Axess, Maximum, Paraf, Bankkart, QNB, Masterpass, Turkcell, Türk Telekom, Vodafone, Hopi, Zubizu, öğrenci, öğretmen)
 - **Favoriler**: Kampanyalar · Mağazalar · Ürünler (takip)
 - **İndirim takvimi**: 30 gün; başlayan indirimler, favori mağazaların bitişleri, günlük bitiş özetleri
 - **Kampanya detayı**: geri sayım, kupon kopyalama, telefon takvimine hatırlatma, paylaş, mağazaya git
 - **Hakkımızda · Gizlilik · Kullanım koşulları**
+
+## Kart ödülleri (`window.CARD_DEALS`)
+- Mağazaya değil sektöre verilen banka kampanyaları (ör. "giyimde 5.000 TL'ye 500 TL Jest Lira"). Kartı seçen kullanıcıya Sana özel'de o kartın en üstünde gösterilir; `end` tarihinden sonra kendiliğinden kaybolur. Her ay başı yenilenmeli.
 
 ## Kullanıcıyı geri getiren özellikler
 - **Ürün takibi**: kategori sayfasında "Takip et" → Keşfet'te en üstte, yeni kampanya sayısıyla
