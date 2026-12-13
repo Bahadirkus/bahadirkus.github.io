@@ -1,7 +1,7 @@
 # Dipo · Fiyatın dibi Dipo'da
 
 Giyim, ayakkabı, iç giyim, spor, takı ve kozmetik mağazalarının güncel kampanyalarını tek ekranda toplayan mobil öncelikli web uygulaması.
-Canlı: https://bahadirkus.github.io/indirim-radar/
+Canlı: https://bahadirkus.github.io/dipo/
 
 ## Marka
 - Ad: **Dipo** · slogan: *Fiyatın dibi Dipo'da.*
